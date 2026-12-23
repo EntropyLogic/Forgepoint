@@ -2,3 +2,4 @@
 inbound/** -text
 data/** -text
 stock/** -text
+recovery/** -text

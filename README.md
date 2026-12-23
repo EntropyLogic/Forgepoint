@@ -14,14 +14,16 @@ Open http://127.0.0.1:8765 and stop with Ctrl+C. On Windows use py -3 instead of
     python3 engine.py
     python3 importer.py
     python3 importer.py --verify
+    python3 recovery.py
 
-The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. See docs/DEMO.md for the walkthrough. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
+The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. The fifth prints the recovery comparison. See docs/DEMO.md for the walkthrough. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
 
 ## Map
 - engine.py reads the data directory, validates links, schedules work and returns traces.
 - importer.py checks the raw supplier CSVs, quarantines bad rows with reasons and records lineage. It writes nothing.
 - materials.py allocates stock and inbound orders to operations and explains anything it cannot use.
 - stock holds the fictional parts, lots, order lines, demands and reservations.
+- recovery.py compares the options in the recovery directory by cost and effect on deliveries. Costs are fictional.
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
 - index.html contains the dependency table and timeline. No remote assets.

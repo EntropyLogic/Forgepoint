@@ -22,3 +22,11 @@ Interview discussion — Ask which assumptions would fail first on a real floor.
 4. See reservation R-02. Someone reserved 4 bearings for the bench from the lot on QA hold, so it covers nothing.
 5. Line C keeps its date because its tubing is reserved from LOT-201.
 6. Delay PO-71 by 14 days. Line A is still nine days late. Line B stays short, because time does not fix a quantity problem.
+
+## Recovery walkthrough (M3)
+1. Under Schedule, set PO-71 to a 14-day delay with no hold, then open Recovery.
+2. Waiting leaves Line A nine days late and Line B without a date.
+3. Expediting costs $1,800 and fixes only Line A. Buying 4 bearings costs $640 and gives Line B a date, still four days late. Together they cost $2,440 and meet every promise.
+4. Read the two options that are not possible. One buys the wrong revision and one uses bearings on QA hold.
+5. Set the delay to 0 and return to Recovery. The $640 purchase is now enough, and expediting gains nothing.
+6. Add the Witness hold. No option meets every promise, because money does not release a QA hold.

@@ -1,0 +1,5 @@
+id,option,demand,part,revision,qty,unit,eta,cost,currency
+BUY-2,O-2,D-02,BRG-20,B,4,EA,2027-01-14,640,USD
+BUY-3,O-3,D-02,BRG-20,B,4,EA,2027-01-14,640,USD
+BUY-4,O-4,D-02,BRG-20,B,24,EA,2027-01-15,3900,USD
+BUY-5,O-5,D-02,BRG-20,A,4,EA,2027-01-12,320,USD

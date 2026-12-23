@@ -323,6 +323,13 @@ class ApiTests(TestCase):
         self.assertEqual((status, json.loads(body)["materials"]["demands"][1]["short"]), (200, "4"))
         self.assertEqual(self.get("/api/scenario?materials=2")[0], 400)
 
+    def test_recovery(self):
+        status, body = self.get("/api/recovery?delay=14")
+        self.assertEqual((status, json.loads(body)["cheapest"]), (200, ["O-3"]))
+        self.assertEqual(self.get("/api/recovery?materials=0")[0], 400)
+        self.assertEqual(self.get("/api/recovery?delay=61")[0], 400)
+        self.assertEqual(self.get("/api/recovery?snapshot=stale")[0], 409)
+
     def test_foreign_host_is_refused(self):
         self.assertEqual(self.get("/api/scenario", headers={"Host": "evil.example"})[0], 421)
         self.assertEqual(self.get("/", headers={"Host": "localhost:" + self.url.rsplit(":", 1)[1]})[0], 200)

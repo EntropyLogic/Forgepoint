@@ -1,9 +1,9 @@
-# Project state • M2 complete
-Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions.
+# Project state • M3 complete
+Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery.
 
 Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, persistent storage, authentication, actual Witness verification and AI are absent. Dates are deterministic fixture outputs, never measured results.
 
-Next gate is M3. Append date, revision, environment, tests, results and limitations here after each change.
+Next gate is M4. Append date, revision, environment, tests, results and limitations here after each change.
 
 ## Log
 ### M0 starter
@@ -31,7 +31,7 @@ Limitations
 - The UI still assumes a fixed horizon start and one hold.
 
 ### 2026-12-23 • M2
-Revision: importer m2.1, snapshot ee074edc525f6e10, on top of commit ab5c953.
+Revision: importer m2.1, snapshot ee074edc525f6e10, committed as 0164a56.
 Environment: macOS (Darwin 25.5.0), Python 3.14.8.
 
 | Check | Result |
@@ -49,3 +49,20 @@ Limitations
 - There are no lot dates, expiry, scrap, substitutions, unit conversions or split deliveries.
 - Stock and reservations are edited in the CSV files, not in the app.
 - On a phone the material tables scroll sideways inside their own boxes.
+
+### 2026-12-23 • M3
+Revision: on top of commit 0164a56. Importer output and replay record are unchanged.
+Environment: macOS (Darwin 25.5.0), Python 3.14.8.
+
+| Check | Result |
+|---|---|
+| python3 -m unittest discover -s tests -v | 85 passed (8 M0, 40 import and API, 21 material, 16 recovery) |
+| python3 importer.py --verify | REPLAY MATCHES |
+| M0 golden responses, data files and original tests | Unchanged |
+| Browser at 1280x900 and 375x812 | Recovery view usable, no page-level horizontal overflow |
+| Browser flows: delay, QA hold, unreviewed and reviewed import | Behaved as designed |
+
+Limitations
+- Options are a fixed list in CSV files. The app does not search for combinations or let a planner build one.
+- Costs are invented and in one currency. There is no cost for a late delivery, so waiting always shows as $0.
+- An option cannot be saved, applied to the schedule view or exported. That is M4.

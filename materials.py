@@ -35,10 +35,10 @@ def quantity(text):
     return neat(Decimal(text.strip())) or None
 
 
-def read_stock(root=STOCK):
+def read_tables(root, layout):
     """Read every file once so the digest covers exactly what was used."""
     tables, digests = {}, {}
-    for name, columns in COLUMNS.items():
+    for name, columns in layout.items():
         try:
             raw = (root / name).read_bytes()
             reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
@@ -53,6 +53,14 @@ def read_stock(root=STOCK):
         tables[name] = [(f"{name}#{line}", dict(zip(columns, cells))) for line, cells in lines[1:]]
         digests[name] = hashlib.sha256(raw).hexdigest()
     return tables, digests
+
+
+def combined(digests):
+    return hashlib.sha256("".join(f"{k}:{v}\n" for k, v in sorted(digests.items())).encode()).hexdigest()[:16]
+
+
+def read_stock(root=STOCK):
+    return read_tables(root, COLUMNS)
 
 
 def read_parts(tables):
@@ -85,19 +93,20 @@ def check(row, parts):
     return out
 
 
-def plan(root=STOCK, receipts=None):
+def plan(root=STOCK, receipts=None, purchases=(), claims=()):
     """Allocate once, independent of dates. Receipts replace ordered quantities.
 
     Reservations go first. Remaining demands follow their unique priority, using
-    lots and then orders in file order.
+    lots and then orders in file order. Purchases and claims are the extra
+    supplies and reservations of one recovery option, checked by the same rules.
     """
     tables, digests = read_stock(root)
     parts = read_parts(tables)
     receipts = receipts or {}
 
     supplies = []
-    for name, key, kind in (("lots.csv", "lot", "lot"), ("order_lines.csv", "order", "order")):
-        for ref, row in tables[name]:
+    for table, key, kind in ((tables["lots.csv"], "lot", "lot"), (tables["order_lines.csv"], "order", "order"), (purchases, "id", "purchase")):
+        for ref, row in table:
             s = dict(id=row[key], kind=kind, ref=ref, part=row["part"], revision=row["revision"], unit=row["unit"],
                      raw=row["qty"], qty=quantity(row["qty"]), reasons=check(row, parts), withheld=False)
             if kind == "lot" and row["status"] != "Available":
@@ -127,7 +136,7 @@ def plan(root=STOCK, receipts=None):
                                   raw=row["qty"], qty=quantity(row["qty"]), priority=int(row["priority"]), reasons=check(row, parts), allocations=[])
 
     reservations = []
-    for ref, row in tables["reservations.csv"]:
+    for ref, row in [*tables["reservations.csv"], *claims]:
         r = dict(id=row["id"], ref=ref, demand=row["demand"], source=row["source"], unit=row["unit"], raw=row["qty"], qty=quantity(row["qty"]), reasons=[])
         reservations.append(r)
         fail = lambda *a: r["reasons"].append(reason(*a))
@@ -188,5 +197,4 @@ def plan(root=STOCK, receipts=None):
         d["filled"] = not d["reasons"] and d["short"] == 0
     for s in supplies:
         s["left"] = left.get(s["id"]) if not s["reasons"] else None
-    digest = hashlib.sha256("".join(f"{k}:{v}\n" for k, v in sorted(digests.items())).encode()).hexdigest()[:16]
-    return dict(snapshot=digest, supplies=supplies, demands=ordered, reservations=reservations)
+    return dict(snapshot=combined(digests), supplies=supplies, demands=ordered, reservations=reservations)

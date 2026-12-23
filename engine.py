@@ -17,7 +17,7 @@ def rows(root, filename):
             yield row, f"{filename}#{line}"
 
 
-def load(root=DATA, imported=None, supply=None):
+def load(root=DATA, imported=None, supply=None, purchases=()):
     """Imported receipts replace every curated ETA. A missing one stays None."""
     nodes = {}
     receipts = {r["order"]: r for r in imported["accepted"]} if imported else {}
@@ -37,6 +37,11 @@ def load(root=DATA, imported=None, supply=None):
             if imported and "eta" in r:
                 receipt = receipts.get(key)
                 nodes[key].update(receipt=receipt, eta=date.fromisoformat(receipt["eta"]) if receipt else None)
+    for source, r in purchases:
+        if r["id"] in nodes:
+            raise ValueError(f"Invalid or duplicate ID at {source}")
+        nodes[r["id"]] = dict(name=f"Purchase for {r['demand']}", days=0, source=source, eta=date.fromisoformat(r["eta"]), due=None,
+                              parents={}, inbound=True, receipt=None, demands=[], raw={"eta": r["eta"]})
     for r, source in rows(root, "dependencies.csv"):
         a, b = r["before"], r["after"]
         if a not in nodes or b not in nodes or nodes[b]["inbound"] or a in nodes[b]["parents"]:
@@ -70,13 +75,21 @@ def apply_materials(nodes, supply):
             del node["parents"][p]
         for d in node["demands"]:
             for a in d["allocations"]:
-                if a["kind"] == "order":
+                if a["kind"] != "lot":
                     if a["source"] not in nodes or not nodes[a["source"]]["inbound"]:
                         raise ValueError(f"Order line {a['source']} has no scheduled order")
                     node["parents"].setdefault(a["source"], d["ref"])
 
 
-def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, demands):
+def arrival(key, node, po, delay, rush):
+    """Delayed ETA, pulled in by an expedite but never past its earliest date."""
+    day = node["eta"] + timedelta(days=delay if key == po else 0)
+    if key in rush:
+        day = min(day, max(rush[key]["earliest"], day - timedelta(days=rush[key]["days"])))
+    return day
+
+
+def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, demands, rush):
     """List the source values behind one date, or what is stopping it."""
     item = lambda ref, column, raw, value, note: dict(ref=ref, column=column, raw=raw, value=value, note=note)
     out = []
@@ -104,7 +117,11 @@ def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, d
                     out.append(item(n["source"], "eta", n["raw"]["eta"], n["eta"], f"{step} arrival"))
                 if step == po and delay:
                     out.append(item("scenario", "delay", str(delay), None, f"Simulated delay on {po}, calendar days"))
-                early = n["eta"] + timedelta(days=delay if step == po else 0) < START
+                day = arrival(step, n, po, delay, rush)
+                if step in rush:
+                    x = rush[step]
+                    out.append(item(x["ref"], "days_saved", str(x["days"]), day, f"{step} expedited by up to {x['days']} days, not before {x['earliest']}"))
+                early = day < START
             else:
                 early = not n["parents"]
             if early:
@@ -120,15 +137,19 @@ def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, d
     return out
 
 
-def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materials=False, stock=stockroom.STOCK):
+def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materials=False, stock=stockroom.STOCK, recovery=None):
     receipts = {r["order"]: r for r in imported["accepted"]} if imported else {}
-    supply = stockroom.plan(stock, receipts) if materials else None
+    recovery = recovery or {}
+    purchases, rush = recovery.get("purchases", ()), recovery.get("expedites", {})
+    if purchases and not materials:
+        raise ValueError("A purchase only makes sense with the material check on")
+    supply = stockroom.plan(stock, receipts, purchases, recovery.get("claims", ())) if materials else None
     demands = {d["id"]: d for d in supply["demands"]} if supply else {}
-    nodes, order, event = load(root, imported, supply)
+    nodes, order, event = load(root, imported, supply, purchases)
     if po not in nodes or not nodes[po]["inbound"] or type(delay) is not int or not 0 <= delay <= 60 or type(hold) is not bool:
         raise ValueError("Choose a known purchase order, 0–60 days and a boolean hold")
 
-    def walk(extra, blocked):
+    def walk(extra, blocked, rush):
         finish, paths, blockers = {}, {}, {}
         for key in order:
             node = nodes[key]
@@ -153,20 +174,20 @@ def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materia
             driver = max(parents, key=finish.get, default=None)
             ready = finish[driver] if driver else START
             if node["eta"]:
-                ready = max(START, node["eta"] + timedelta(days=extra if key == po else 0))
+                ready = max(START, arrival(key, node, po, extra, rush))
             finish[key] = ready + timedelta(days=node["days"])
             paths[key] = (paths[driver] if driver else []) + [key]
         return finish, paths, blockers
 
-    base, _, _ = walk(0, False)
-    forecast, paths, blockers = walk(delay, hold)
+    base, _, _ = walk(0, False, {})
+    forecast, paths, blockers = walk(delay, hold, rush)
     results = []
     for key in order:
         n, day = nodes[key], forecast[key]
         slip = (day-base[key]).days if day else None
         late = max(0, (day-n["due"]).days) if day and n["due"] else None
         status = ("Held" if event["event"] in blockers[key] else "Short" if set(blockers[key]) & set(demands) else "Unknown") if not day else "Late" if late else "Shifted" if slip else "Stable"
-        why = evidence(key, nodes, event, paths[key], blockers[key], day, po, delay, imported, demands)
+        why = evidence(key, nodes, event, paths[key], blockers[key], day, po, delay, imported, demands, rush)
         public = {k: v for k, v in n.items() if k not in ("inbound", "receipt", "raw", "demands")}
         results.append(dict(id=key, **public, inbound=n["inbound"], blockers=blockers[key], evidence=why, baseline=base[key], forecast=day,
                             slip=slip, late=late, status=status, path=paths[key]))

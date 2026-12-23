@@ -46,3 +46,16 @@ materials.py reads the stock directory and allocates in this order:
 Allocation does not depend on dates, so a delay never changes who gets material. Order links to an operation are replaced by the orders that actually supply it. Shelf stock is ready at the planning start. An operation needs its full quantity, so a partly filled demand has no date and its status is Short. The status order is Held, Short, Unknown, and every blocker is listed.
 
 With an import, the accepted supplier quantity replaces the ordered quantity. An order without an accepted receipt keeps its ordered quantity but has no date. The import snapshot covers the stock files. The response also includes a separate stock digest.
+
+## Recovery comparison (M3)
+GET /api/recovery takes po, delay, hold and snapshot, like the scenario route. The material check is always on. Each option is a full engine run with extra inputs, compared with waiting in the same scenario.
+
+| Action | Effect |
+|---|---|
+| Expedite | Pulls one order in by up to a number of days, never before its earliest date |
+| Purchase | Adds supply with its own arrival date, dedicated to one demand |
+| Transfer | Claims an existing lot for one demand |
+
+Purchases and transfers pass through the same unit, revision, availability and reservation checks as everything else. If any action in an option fails, the whole option is not possible and shows reasons and no dates. NO_GAIN means an expedite would not bring the order forward. NO_DATE means the order has no accepted arrival date. A malformed option file stops the comparison with HTTP 500.
+
+Late days avoided are counted per delivery, against waiting, and only when both dates are known. A delivery that gains a date is marked separately. The lowest-cost result considers only options, including waiting, where every delivery has a date and none is late. Ties are all listed. The response carries digests for the import, stock and recovery files.

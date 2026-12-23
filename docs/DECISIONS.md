@@ -23,3 +23,11 @@
 - Use decimals, not floats, so 0.1 M plus 0.2 M equals 0.3 M.
 - Keep one receipt per order. Split deliveries need a date for each part of an allocation. MULTIPLE_RECEIPTS stays until then.
 - Check the Host header on the local server, following a security review of the M1 commit.
+
+## M3
+- Compare options with facts and let the planner choose. The app names the lowest cost that meets every promise, and has no hidden score.
+- Take an option whole. A half-possible option would show a cost and result nobody can buy.
+- Keep the QA hold and lot status out of reach. No action type can release either.
+- Never turn an unknown date into days saved. There is no honest number for it.
+- Dedicate a purchase to one demand, so buying for the bench cannot be taken by a higher priority.
+- Defer OR-Tools. A short list of explicit options does not need a solver.

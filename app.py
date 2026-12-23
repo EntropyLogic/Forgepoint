@@ -1,10 +1,11 @@
-"""Local demo only. Serve three fixed read-only routes without exposing the working tree."""
+"""Local demo only. Serve four fixed read-only routes without exposing the working tree."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import json
 from engine import simulate
 from importer import ConfigError, preview, run_import
+from recovery import compare
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -17,10 +18,12 @@ class Handler(BaseHTTPRequestHandler):
         if route.path == "/":
             body = Path(__file__).with_name("index.html").read_bytes()
             mime = "text/html; charset=utf-8"
-        elif route.path == "/api/scenario":
+        elif route.path in ("/api/scenario", "/api/recovery"):
             try:
                 q = parse_qs(route.query, strict_parsing=True, max_num_fields=5)
-                if set(q) - {"po", "delay", "hold", "snapshot", "materials"} or any(len(v)!=1 for v in q.values()):
+                recovering = route.path == "/api/recovery"
+                allowed = {"po", "delay", "hold", "snapshot"} | (set() if recovering else {"materials"})
+                if set(q) - allowed or any(len(v)!=1 for v in q.values()):
                     raise ValueError()
                 hold = q.get("hold", ["0"])[0]
                 stock = q.get("materials", ["0"])[0]
@@ -31,7 +34,8 @@ class Handler(BaseHTTPRequestHandler):
                     imported = run_import()
                     if imported["snapshot"] != q["snapshot"][0]:
                         return self.send_error(409, "Import files changed. Review the preview again")
-                data = simulate(q.get("po",["PO-71"])[0], int(q.get("delay",["14"])[0]), hold=="1", imported=imported, materials=stock=="1")
+                inputs = q.get("po",["PO-71"])[0], int(q.get("delay",["14"])[0]), hold=="1"
+                data = compare(*inputs, imported=imported) if recovering else simulate(*inputs, imported=imported, materials=stock=="1")
                 body = json.dumps(data,default=str).encode()
             except ConfigError as exc:
                 print(f"Setup file error: {ascii(str(exc))}")
