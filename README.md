@@ -3,6 +3,16 @@ Manufacturing disruption analysis • independent portfolio prototype
 
 **What can the floor keep building when a shipment slips and QA rejects a joint?** Run a fictional three-line factory locally. See how time propagates, inspect the source rows and distinguish an unknown release date from a late delivery.
 
+[![Watch the walkthrough: the Schedule view with one shipment 14 days late](docs/media/01-schedule-impact.png)](docs/media/forgepoint-demo.mp4)
+
+**[Watch the walkthrough](docs/media/forgepoint-demo.mp4)** (2:21, captions, no sound). This is a working prototype on fictional data, not a production system.
+
+| Trace the cause | Compare recovery options | Check signed quality events |
+| --- | --- | --- |
+| [![Dependency graph with the path from PO-71 to Line A highlighted](docs/media/02-dependency-graph.png)](docs/media/02-dependency-graph.png) | [![Recovery options with costs, including one refused for the wrong revision](docs/media/04-recovery-options.png)](docs/media/04-recovery-options.png) | [![Quality view with weld W-017 held and one event quarantined](docs/media/05-quality-evidence.png)](docs/media/05-quality-evidence.png) |
+
+More screens: [import review](docs/media/03-import-review.png), [decision brief](docs/media/06-decision-brief.png) and [saved scenarios](docs/media/07-saved-scenarios.png).
+
 ## Start
 Extract the ZIP, open the Forgepoint directory in VS Code and use a terminal there. Python 3.11+ is the recommended baseline. No pip install, API keys or Docker required.
 

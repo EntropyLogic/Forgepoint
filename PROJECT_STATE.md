@@ -135,3 +135,8 @@ Limitations
 - The clean installs used the package cache and PostgreSQL already on this computer.
 - The architecture review was not independent.
 - A saved scenario cannot produce its own brief. Set the same inputs under Schedule instead.
+
+### 2026-12-23 • Walkthrough media
+Revision: on top of commit b4e8c50. No application code changed.
+
+docs/media holds seven screenshots and a 2:21 captioned video of the FastAPI service running on a temporary database. For the video only, the page was enlarged and captions, title cards and a drawn pointer were added. Still frames were checked. The recording script is not in the repository, so the media must be recaptured by hand if the interface changes. The full suite passed (149) and importer.py --verify reported REPLAY MATCHES.
