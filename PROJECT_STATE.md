@@ -1,9 +1,9 @@
-# Project state • M3 complete
-Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery.
+# Project state • M4 complete
+Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery. M4 adds an optional FastAPI and PostgreSQL service with saved scenarios, replay and diff, plus a dependency graph.
 
-Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, persistent storage, authentication, actual Witness verification and AI are absent. Dates are deterministic fixture outputs, never measured results.
+Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, authentication, actual Witness verification and AI are absent. Dates are deterministic fixture outputs, never measured results.
 
-Next gate is M4. Append date, revision, environment, tests, results and limitations here after each change.
+Next gate is M5. Append date, revision, environment, tests, results and limitations here after each change.
 
 ## Log
 ### M0 starter
@@ -51,7 +51,7 @@ Limitations
 - On a phone the material tables scroll sideways inside their own boxes.
 
 ### 2026-12-23 • M3
-Revision: on top of commit 0164a56. Importer output and replay record are unchanged.
+Revision: committed as eb964c2. Importer output and replay record are unchanged.
 Environment: macOS (Darwin 25.5.0), Python 3.14.8.
 
 | Check | Result |
@@ -66,3 +66,27 @@ Limitations
 - Options are a fixed list in CSV files. The app does not search for combinations or let a planner build one.
 - Costs are invented and in one currency. There is no cost for a late delivery, so waiting always shows as $0.
 - An option cannot be saved, applied to the schedule view or exported. That is M4.
+
+### 2026-12-23 • M4
+Revision: engine m4.0, on top of commit eb964c2.
+Environment: macOS (Darwin 25.5.0), Python 3.11.15 with the pinned packages, Python 3.14.8 without them, PostgreSQL 16.13.
+
+| Check | Result |
+|---|---|
+| Full suite with PostgreSQL required, Python 3.11 | 110 passed (8 M0, 40 import and API, 21 material, 16 recovery, 10 scenario, 15 service) |
+| Suite without packages, Python 3.14 | 95 passed, service tests skipped |
+| importer.py --verify | REPLAY MATCHES |
+| M0 golden responses, data files and original tests | Unchanged |
+| Browser at 1280x900 and 375x812 | Save, diff, replay and graph usable, no page-level horizontal overflow |
+| Keyboard | Saved a scenario, changed the traced delivery and opened table rows |
+| Database dropped while running | Saving returns HTTP 503 with a message, the schedule still works |
+
+The 85 tests from M3 also pass on Python 3.11, which closes the gap noted under M1.
+
+Limitations
+- There is no sign-in and no separate facility or role. Everyone using the computer shares one list.
+- Saved scenarios cannot be deleted in the app, by design. Dropping the database is the only way to clear them.
+- The list shows the newest 50 and has no search.
+- Concurrent saves were not load tested, and no speed was measured.
+- The test client prints a deprecation warning about httpx. It does not affect the service.
+- No screen reader was tried.

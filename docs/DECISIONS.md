@@ -31,3 +31,12 @@
 - Never turn an unknown date into days saved. There is no honest number for it.
 - Dedicate a purchase to one demand, so buying for the bench cannot be taken by a higher priority.
 - Defer OR-Tools. A short list of explicit options does not need a solver.
+
+## M4
+- Use FastAPI and PostgreSQL, and keep the plain HTML page. Next.js and React Flow would add a build step without a current need.
+- Keep app.py free of dependencies, so the demo always starts.
+- Write migrations as plain SQL with a small runner. There is no ORM, so Alembic would bring SQLAlchemy for little gain.
+- Store input files with each snapshot. A hash alone could prove a mismatch but could not reproduce a result.
+- Make saved scenarios append-only. There are no users yet, so nobody could be held to account for an edit or deletion.
+- Recompute on the server when saving. A result sent by the browser is never trusted.
+- Open one database connection per request. A pool can wait until there is more than one user.

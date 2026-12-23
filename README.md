@@ -18,12 +18,29 @@ Open http://127.0.0.1:8765 and stop with Ctrl+C. On Windows use py -3 instead of
 
 The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. The fifth prints the recovery comparison. See docs/DEMO.md for the walkthrough. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
 
+## Saved scenarios (optional)
+This version needs PostgreSQL running locally (tested with 16) and a few Python packages. The commands above keep working without either.
+
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+    createdb forgepoint
+    .venv/bin/python -m service migrate
+    .venv/bin/python -m service
+
+Open http://127.0.0.1:8766. Set FORGEPOINT_DATABASE_URL to use a database other than postgresql://127.0.0.1/forgepoint.
+
+    FORGEPOINT_REQUIRE_DB=1 .venv/bin/python -m unittest discover -s tests -v
+
+This runs every test, including the database ones. They create and drop their own temporary database. Without the setting, they are skipped when PostgreSQL or the packages are missing.
+
 ## Map
 - engine.py reads the data directory, validates links, schedules work and returns traces.
 - importer.py checks the raw supplier CSVs, quarantines bad rows with reasons and records lineage. It writes nothing.
 - materials.py allocates stock and inbound orders to operations and explains anything it cannot use.
 - stock holds the fictional parts, lots, order lines, demands and reservations.
 - recovery.py compares the options in the recovery directory by cost and effect on deliveries. Costs are fictional.
+- scenario.py runs, replays and compares a scenario from an exact set of files.
+- service holds the FastAPI app, SQL migrations and PostgreSQL storage.
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
 - index.html contains the dependency table and timeline. No remote assets.

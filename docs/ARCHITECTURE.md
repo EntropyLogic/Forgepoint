@@ -59,3 +59,23 @@ GET /api/recovery takes po, delay, hold and snapshot, like the scenario route. T
 Purchases and transfers pass through the same unit, revision, availability and reservation checks as everything else. If any action in an option fails, the whole option is not possible and shows reasons and no dates. NO_GAIN means an expedite would not bring the order forward. NO_DATE means the order has no accepted arrival date. A malformed option file stops the comparison with HTTP 500.
 
 Late days avoided are counted per delivery, against waiting, and only when both dates are known. A delivery that gains a date is marked separately. The lowest-cost result considers only options, including waiting, where every delivery has a date and none is late. Ties are all listed. The response carries digests for the import, stock and recovery files.
+
+## Saved scenarios (M4)
+There are two ways to run the same dashboard. app.py uses only the standard library and saves nothing. python -m service adds a versioned API and PostgreSQL. The service calls app.answer() for the older routes, so both give identical responses. The page asks /api/v1/status whether saving is available.
+
+| Route under /api/v1 | Purpose |
+|---|---|
+| GET status | Whether saving works, and the engine version |
+| POST scenarios | Compute and save. The client sends inputs, never results |
+| GET scenarios, GET scenarios/{id} | Newest first, up to 100, or one in full |
+| GET scenarios/{id}/replay | Recompute from the stored files. Saves nothing |
+| GET scenarios/{left}/diff/{right} | Inputs, files, dates and states that differ |
+| GET openapi.json | Machine-readable contract |
+
+A saved scenario is snapshot, inputs and engine version, plus the result and its hash. The snapshot stores the exact bytes of every input file, once per distinct content. A save reads the files once, then computes from that copy in a temporary folder, so the stored files are the ones used. Replay therefore works after the working files change, and lists which ones did.
+
+The engine version is a label plus a hash of the calculation code, read when the process starts. Replay uses the current code and says when the version differs. Old code is not stored, so a changed result shows a difference but not its cause.
+
+Migrations are numbered SQL files, applied in one transaction under a lock. Each file's hash is recorded, and an edited or unknown migration is refused. The service will not start with migrations pending. Triggers refuse updates, deletes and truncation on all four scenario tables.
+
+The dependency graph is drawn in the browser from engine output. The browser decides positions only. The trace table carries the same information for keyboard and screen reader use.

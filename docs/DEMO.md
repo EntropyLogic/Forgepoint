@@ -30,3 +30,13 @@ Interview discussion — Ask which assumptions would fail first on a real floor.
 4. Read the two options that are not possible. One buys the wrong revision and one uses bearings on QA hold.
 5. Set the delay to 0 and return to Recovery. The $640 purchase is now enough, and expediting gains nothing.
 6. Add the Witness hold. No option meets every promise, because money does not release a QA hold.
+
+## Saved scenario walkthrough (M4)
+Start the optional service from the README and open port 8766.
+
+1. Under Schedule, set a 14-day delay on PO-71, tick Check material and save it as Do nothing.
+2. Under Dependency graph, pick each delivery and follow the dark path back to its order.
+3. Open Recovery and save Expedite and buy 4.
+4. Open Saved and choose Show differences. Line A is 10 days earlier and Line B gains a date.
+5. Choose Replay on either one. It recomputes from the stored files and gives the same result.
+6. Change a date in data/orders.csv and replay again. The result still matches, and the changed file is named. Undo the edit afterwards.

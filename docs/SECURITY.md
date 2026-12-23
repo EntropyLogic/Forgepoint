@@ -4,6 +4,9 @@ The starter is a local, single-user simulation. No authentication, production en
 ## Inputs
 The current browser chooses a PO, delay and boolean. The server restricts routes and reruns validation. Data files are trusted developer fixtures. M1 limits supplier files to 64 KiB, 500 rows and 500 characters per cell, requires UTF-8 and the exact manifest columns, and quarantines unknown references. Since M2 each file declares a unit, which must match the order line, and quantities must be positive and no more than ordered. The server answers only requests whose Host is 127.0.0.1 or localhost on its own port, which blocks DNS rebinding from other sites. Never execute spreadsheet expressions. Escape untrusted labels in HTML and neutralize formula prefixes in spreadsheet exports. Preserve raw material separately from sanitized output.
 
+## Saved scenarios
+The optional service accepts writes, so it checks more than app.py does. It listens on loopback, answers only its own Host names, refuses requests from another Origin, accepts only JSON up to 8 KB and rejects unknown fields. SQL values are always passed as parameters. The browser shows short messages, and database addresses stay out of them. There is still no sign-in: any program on this computer can read and add scenarios. The database role owns its tables, so the append-only triggers stop mistakes, not a determined administrator.
+
 ## Future authorization
 Scope access by facility and role. Planners simulate, procurement proposes sourcing options, QA controls disposition and supervisors approve a saved decision. Enforce checks in the service before reading, writing or exporting. Log actor, action, timestamp, snapshot and outcome. Avoid logging payloads. Test cross-facility denial and revoked roles.
 
