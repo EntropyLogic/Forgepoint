@@ -3,9 +3,9 @@ Manufacturing disruption analysis • independent portfolio prototype
 
 **What can the floor keep building when a shipment slips and QA rejects a joint?** Run a fictional three-line factory locally. See how time propagates, inspect the source rows and distinguish an unknown release date from a late delivery.
 
-[![Watch the walkthrough: the Schedule view with one shipment 14 days late](docs/media/01-schedule-impact.png)](docs/media/forgepoint-demo.mp4)
+[![Download the walkthrough video: the Schedule view with one shipment 14 days late](docs/media/01-schedule-impact.png)](docs/media/forgepoint-demo.mp4?raw=true)
 
-**[Watch the walkthrough](docs/media/forgepoint-demo.mp4)** (2:21, captions, no sound). This is a working prototype on fictional data, not a production system.
+**[Download the walkthrough video](docs/media/forgepoint-demo.mp4?raw=true)** (MP4, 10 MB, 2:21, captions, no sound). This is a working prototype on fictional data, not a production system.
 
 | Trace the cause | Compare recovery options | Check signed quality events |
 | --- | --- | --- |
