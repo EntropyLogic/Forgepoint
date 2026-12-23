@@ -49,3 +49,10 @@
 - Treat a revoked key as never valid. Its own dates cannot be trusted after a compromise, so releases it signed stop counting.
 - Keep the simulated hold and the unsigned M0 sample. They are labeled as simulated and cannot be combined with signed events.
 - Commit the fixture generator with key seeds that are plainly public. They protect nothing and make the fixtures reproducible.
+
+## M6
+- Build the brief from templates. A language model could misstate a date, and remote AI is ruled out by AGENTS.md.
+- State the lowest cost that meets every promise, but recommend nothing. The owner and decision stay blank.
+- Hold every weld that an unplaced signed rejection could mean. This follows the M5 rule and corrects the first version.
+- Publish benchmark results with the machine, command and worst case. Generated factories show scaling, not plant performance.
+- Lock packages by hash in requirements.txt and list direct ones in requirements.in.

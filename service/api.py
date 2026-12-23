@@ -13,6 +13,7 @@ from materials import ConfigError
 from service import db
 
 MAX_BODY = 8 * 1024
+WAIT_MS = 5000  # Longest wait for one database statement, including locks.
 Text = lambda n: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=n)]
 
 # The built-in docs pages load scripts from a CDN, so they stay off.
@@ -74,6 +75,7 @@ def database_down(request, exc):
 
 def connection():
     with db.connect() as conn:
+        conn.execute("SELECT set_config('statement_timeout', %s, false)", [str(WAIT_MS)])
         yield conn
 
 

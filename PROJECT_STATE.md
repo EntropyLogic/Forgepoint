@@ -1,9 +1,9 @@
-# Project state • M5 complete
-Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery. M4 adds an optional FastAPI and PostgreSQL service with saved scenarios, replay and diff, plus a dependency graph. M5 adds synthetic signed QA events, checked against pinned keys, that place and clear holds.
+# Project state • M6 complete, v1
+Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery. M4 adds an optional FastAPI and PostgreSQL service with saved scenarios, replay and diff, plus a dependency graph. M5 adds synthetic signed QA events, checked against pinned keys, that place and clear holds. M6 adds a sourced decision brief, a benchmark, hash-locked packages and an architecture review.
 
-Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, authentication, actual Witness verification and AI are absent. Dates are deterministic fixture outputs, never measured results.
+Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, sign-in, a real Witness connection and AI are absent. Dates are deterministic fixture outputs, never measured results.
 
-Next gate is M6. Append date, revision, environment, tests, results and limitations here after each change.
+All planned milestones are done. docs/REVIEW.md lists what a pilot would need. Append date, revision, environment, tests, results and limitations here after each change.
 
 ## Log
 ### M0 starter
@@ -92,7 +92,7 @@ Limitations
 - No screen reader was tried.
 
 ### 2026-12-23 • M5
-Revision: engine m5.0, on top of commit 29e1251.
+Revision: engine m5.0, committed as 9bb7d07.
 Environment: as for M4, plus cryptography 51.0.1.
 
 | Check | Result |
@@ -110,6 +110,28 @@ Limitations
 - Events are files in a folder. There is no receiver, and no connection to a real Witness system.
 - If the newest events never arrive, nothing shows that they are missing.
 - Signing times are the signer's own claim.
-- A signed rejection for a weld that is not in packages.csv cannot hold an operation. The Quality view reports it for review.
+- A signed rejection for a weld that is not in packages.csv held nothing at 9bb7d07. Fixed in M6: it now holds every weld it could mean.
 - A review hold clears only when the event files are corrected. There is no resolution step in the app.
 - The cryptography has not been reviewed independently.
+
+### 2026-12-23 • M6
+Revision: on top of commit 9bb7d07. The engine label stays m5.0 because the schedule rules did not change. The signed event rules did, see below.
+Environment: as for M5.
+
+| Check | Result |
+|---|---|
+| Full suite with packages and PostgreSQL required, Python 3.11 | 149 passed (8 M0, 40 import, 21 material, 16 recovery, 11 scenario, 8 briefing, 27 signed event, 18 service) |
+| Suite without packages, Python 3.14 | 105 passed, 26 signed event tests and the service module skipped |
+| README steps in clean copies, Python 3.11 and 3.14 | Hash-checked install and full suite passed on both |
+| python benchmark.py | Recorded in docs/BENCHMARK.md |
+| 230 saves, 200 of them 20 at a time | None failed. All 200 replays matched |
+| M0 golden responses, data files and original tests | Unchanged |
+| Browser at 1280x900 and 375x812 | Briefing usable, no page-level horizontal overflow |
+
+Two faults in the M5 signed event rules were reported by an automated security review and fixed with tests. A rejection for an unknown weld held nothing, and arrival order could hide a real event. The architecture review found two more faults, also fixed with tests. See docs/REVIEW.md.
+
+Limitations
+- Only macOS on Apple silicon was tested. Windows and Linux were not.
+- The clean installs used the package cache and PostgreSQL already on this computer.
+- The architecture review was not independent.
+- A saved scenario cannot produce its own brief. Set the same inputs under Schedule instead.

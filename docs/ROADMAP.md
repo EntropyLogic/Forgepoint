@@ -7,4 +7,4 @@
 | M3 • done | Recovery comparison | Compare at least two feasible options with cost, days recovered and constraints. Explain infeasibility |
 | M4 • done | Persistent scenarios and planner workspace | Versioned API, PostgreSQL migrations, scenario diff, readable graph and keyboard-accessible table |
 | M5 • done | Witness adapter | Synthetic signed fixtures, pinned trust, duplicate replay, conflicting event quarantine and linked release |
-| M6 • next | Portfolio release | Reproducible install, benchmark report, walkthrough, architecture review and grounded optional briefing |
+| M6 • done | Portfolio release | Reproducible install, benchmark report, walkthrough, architecture review and grounded optional briefing |

@@ -4,6 +4,7 @@ Skipped when the optional packages or PostgreSQL are missing. Set
 FORGEPOINT_REQUIRE_DB=1 to fail instead of skipping.
 """
 import os
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -205,6 +206,18 @@ class ApiTests(TestCase):
         self.assertEqual(r.status_code, 503)
         self.assertIn("Database error", terminal.getvalue())
         self.assertNotIn("127.0.0.1:1", r.text)
+
+    def test_a_locked_table_gives_up(self):
+        with db.connect() as other, patch("service.api.WAIT_MS", 200), redirect_stdout(StringIO()):
+            other.execute("LOCK TABLE scenario")
+            self.save(503)
+        self.save()
+
+    def test_saves_at_the_same_time(self):
+        with ThreadPoolExecutor(8) as pool:
+            saved = list(pool.map(lambda n: self.save(delay=n), range(24)))
+        self.assertEqual(len({s["id"] for s in saved}), 24)
+        self.assertEqual([s["inputs"]["delay"] for s in saved], list(range(24)))
 
     def test_dashboard_routes_match_app(self):
         import app

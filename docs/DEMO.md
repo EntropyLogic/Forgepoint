@@ -1,3 +1,16 @@
+# Five-minute tour
+Start the optional service from the README and open http://127.0.0.1:8766. Each step has a longer walkthrough below.
+
+1. **The problem.** Under Schedule, delay PO-71 by 14 days. Line A is nine days late, Line B four days late and Line C unaffected.
+2. **The reason.** In the dependency graph, pick Line A and follow the dark path back to PO-71. Expand a row to see the source file and line.
+3. **The data.** Open Import review. Only 2 of 13 supplier rows are safe to use, and each rejected row says why.
+4. **The choices.** Tick Check material under Schedule, then open Recovery. $2,440 meets every promise. Two options are refused, one for the wrong revision and one for parts on QA hold.
+5. **The evidence.** Open Quality and move the slider from 1 to 5. A forged release and an unauthorized one change nothing. A linked, authorized release clears the hold.
+6. **The decision.** Open Briefing. Every statement about the plan names its source, and the decision is left for a person.
+7. **The record.** Save two scenarios and compare them under Saved. Replay one to show the same result from its stored files.
+
+Then name the limits before anyone asks: fictional data, unlimited capacity, no sign-in and no real Witness connection. docs/REVIEW.md lists the rest.
+
 # Two-minute walkthrough
 1. Reset to baseline. A finishes Jan 15 against Jan 20, B Jan 12 against Jan 22 and C Jan 10 against Jan 14. All dates are in 2027.
 2. Delay PO-71 by 14 days. Bearings now arrive Jan 22. Expand Line A. Drive module → assembly cell → acceptance run finishes Jan 29, nine days late. Line B finishes Jan 26, four days late. Line C keeps its original date.
@@ -54,3 +67,12 @@ Start the optional service from the README and open Quality. Move the slider to 
 8. At 9, an unknown key signs a release. Nothing changes.
 
 Save the scenario at 4 and again at 5, then compare them under Saved.
+
+## Briefing walkthrough (M6)
+1. Set PO-71 to a 14-day delay with no hold and open Briefing.
+2. Read Work that can proceed. Three operations keep their dates, and three can go ahead later.
+3. Read Options. The lowest cost that meets every promise is stated as a fact, with no recommendation.
+4. Read Open questions for stock that cannot be used and evidence that was left out.
+5. Choose Download as Markdown. The file ends with a blank owner, decision and date, plus the IDs needed to reproduce it.
+
+From a terminal, python3 briefing.py prints the same brief. Add --hold, --delay 5 or --events 4 to change the scenario.

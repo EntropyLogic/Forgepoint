@@ -145,7 +145,7 @@ def read_payload(payload):
 
 def evaluate(deliveries, trust, packages):
     """Judge the whole set at once, so arrival order cannot change which welds are held."""
-    events, seen, streams = [], {}, {}
+    events, seen, streams, unplaced = [], {}, {}, []
     for ref, raw in deliveries:
         payload, key_id, problem = open_envelope(raw, trust)
         e = dict(ref=ref, key=key_id, signer=trust[key_id]["name"] if payload is not None else None, authentic=payload is not None,
@@ -154,15 +154,19 @@ def evaluate(deliveries, trust, packages):
         events.append(e)
         if payload is None:
             continue
-        if e["digest"] in seen:
-            e.update(status="replay", reasons=[reason("REPLAY", "An exact copy of an earlier event. It is not counted again", [seen[e["digest"]]])])
+        # The key is part of the identity. Otherwise the wrong person signing the same text first would hide the real event.
+        same = key_id, e["digest"]
+        if same in seen:
+            e.update(status="replay", reasons=[reason("REPLAY", "An exact copy of an earlier event. It is not counted again", [seen[same]])])
             continue
-        seen[e["digest"]] = ref
+        seen[same] = ref
         p, loose = read_payload(payload)
         e.update({k: loose[k] for k in ("event", "decision", "package", "weld", "decided_at", "reason", "releases") if isinstance(loose.get(k), str)})
         place = packages.get((e["package"], e["weld"]))
         if place:
             streams.setdefault((e["package"], e["weld"]), []).append(e)
+        elif e["decision"] != "Release":
+            unplaced.append(e)
         if not p:
             e["reasons"].append(reason("BAD_PAYLOAD", "It is signed, but its fields are missing, extra or inconsistent"))
             continue
@@ -191,12 +195,14 @@ def evaluate(deliveries, trust, packages):
                 e["reasons"].append(reason("CONFLICT", f"{name} is used by different events. None is chosen automatically", [o["ref"] for o in group if o is not e]))
                 e["_chain"] = True
 
-    welds, holds = [], []
+    welds, holds, known = [], [], {package for package, _ in packages}
     for place_key, place in packages.items():
         stream, pending = streams.get(place_key, []), {}
         follow_chain([e for e in stream if not e["reasons"]], [e for e in stream if e.get("_chain")], pending)
         # A rejection that cannot be accepted, or a broken sequence, needs a person. It never reads as clear.
         doubts = [e for e in stream if e["reasons"] and (e["decision"] != "Release" or e.get("_chain"))]
+        # One that names no known weld could mean any weld in its package, or any weld at all if the package is unknown too.
+        doubts += [e for e in unplaced if e["package"] == place["package"] or e["package"] not in known]
         mine = [dict(id=e["event"], ref=e["ref"], note=f"Signed QA rejection {e['event']}: {e['reason']}") for e in pending.values()]
         if doubts:
             mine.append(dict(id=f"REVIEW-{place['package']}/{place['weld']}", ref=", ".join(e["ref"] for e in doubts),

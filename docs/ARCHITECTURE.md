@@ -2,16 +2,12 @@
 ## Running slice
 The browser calls GET /api/scenario?po=PO-71&delay=14&hold=0. Defaults match the example. Delay is an integer from 0 to 60. Hold is 0 or 1. Invalid inputs return HTTP 400. The response contains scenario inputs, fixture event and nodes in a valid precedence order. Dates are ISO calendar dates. Null forecast means blocked. A null late value on a normal operation means no due date applies.
 
-Every request reloads curated inputs. Build a directed acyclic graph from dependencies.csv. Each edge means finish-to-start. Receipt availability equals the later of the planning start and simulated ETA. Tasks begin when all parents have finished. Finish equals start plus duration in elapsed calendar days. Zero-day nodes represent delivery. A task with no parents begins January 4, 2027.
+Every request copies the input files once and works from that copy. Build a directed acyclic graph from dependencies.csv. Each edge means finish-to-start. Receipt availability equals the later of the planning start and simulated ETA. Tasks begin when all parents have finished. Finish equals start plus duration in elapsed calendar days. Zero-day nodes represent delivery. A task with no parents begins January 4, 2027.
 
 Run the graph twice. Slip equals forecast minus baseline. Late days equal max(0, forecast minus due date). A hold propagates an unknown finish. The displayed path selects the first latest-finishing predecessor in CSV order on ties. Other direct dependencies remain visible as source references. The path is one explanation, not a complete critical-path analysis. Traversal is linear in nodes plus edges before copying paths. Long chains can make path storage quadratic.
 
-## Target system, staged
-- Keep a pure Python domain package. Add FastAPI with versioned schemas and PostgreSQL when multi-user persistence enters scope. Use migration scripts and immutable snapshot identifiers.
-- Source rows record file digest, row number, raw payload, mapping version and normalized entity. Keep rejected rows outside the active projection.
-- Scenario = snapshot ID + ordered overrides + engine version. Cache only by all three. Report all equally controlling dependencies.
-- Use Next.js and TypeScript for a later planner workspace, React Flow for the selected impact subgraph and a table alternative. Keep scheduling off the client.
-- Evaluate OR-Tools after capacity, work calendars and objectives exist. Always display infeasible and timeout states. Local Ollama summaries are optional after deterministic export.
+## Not built
+The first plan included Next.js, React Flow, caching, a capacity solver and local AI summaries. None was needed for v1. Capacity would need work calendars and an objective first, and would have to show infeasible and timed-out states. docs/REVIEW.md lists what a pilot would need.
 
 ## Supplier import (M1)
 GET /api/import returns a preview and accepts no parameters. Nothing is written. Adding snapshot=ID to /api/scenario uses the accepted rows, and returns HTTP 409 if any input no longer matches the ID. A mapping file error returns HTTP 500 and stops the whole import.
@@ -93,7 +89,7 @@ Each event is an envelope with a payload, a key ID and an Ed25519 signature over
 | Mapping | UNKNOWN_WELD, REVISION_MISMATCH |
 | Order | CONFLICT, MISSING_PRIOR, BROKEN_CHAIN, BAD_LINK |
 
-Events for one weld form a chain: each has a position and names the hash of the one before. A release must name an open rejection on the same weld. An exact copy is marked REPLAY and not counted again. Two different events with the same ID or position are both quarantined. The whole set is judged together, so arrival order cannot change which welds are held.
+Events for one weld form a chain: each has a position and names the hash of the one before. A release must name an open rejection on the same weld. An exact copy signed by the same key is marked REPLAY and not counted again. Two different events with the same ID or position are both quarantined. The whole set is judged together, so arrival order cannot change which welds are held.
 
 | Evidence | Effect |
 |---|---|
@@ -101,6 +97,10 @@ Events for one weld form a chain: each has a position and names the hash of the 
 | Accepted, linked release | Clears that one rejection |
 | Quarantined release | Clears nothing |
 | Signed rejection with a problem, or a broken or conflicting chain | Hold for review |
+| Signed rejection or unreadable event that names no known weld | Hold every weld in its package, or every mapped weld if the package is unknown |
 | Anything without a valid trusted signature | Nothing |
 
 The engine receives finished holds and treats them like any other blocker, so recovery options cannot buy past them. A scenario stores how many events had arrived, along with the roster, mapping and event files.
+
+## Briefing (M6)
+GET /api/briefing takes po, delay, hold, snapshot and witness, with the material check always on. briefing.py turns engine and recovery output into fixed sentences with source references. It makes no forecast of its own and uses no AI. The only figures it works out are the days between a forecast and its due date, and counts of listed items. Tests check that every date in a brief appears in the engine output or input files. Labels from data files are escaped in the Markdown.

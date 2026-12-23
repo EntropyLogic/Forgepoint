@@ -5,6 +5,7 @@ database or web code, so the result can be checked anywhere.
 """
 import hashlib
 import json
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
@@ -67,11 +68,9 @@ def snapshot_id(files):
     return sha(canonical_json(digests(files)).encode())
 
 
-def run(inputs, files):
-    """Compute from the given bytes only, never from the working folders."""
-    inputs = {**LATER, **inputs}
-    if set(inputs) != set(INPUTS):
-        raise ValueError("Scenario inputs are incomplete")
+@contextmanager
+def laid_out(inputs, files):
+    """Write the given bytes to a temporary folder and check the import and signed events there."""
     with TemporaryDirectory() as tmp:
         base = Path(tmp)
         for name in FOLDERS:
@@ -83,13 +82,22 @@ def run(inputs, files):
             path = base.joinpath(*parts)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(raw)
-        data, stock = base / "data", base / "stock"
         imported = None
         if inputs["source"] == "import":
-            imported = run_import(base / "inbound", data, stock)
+            imported = run_import(base / "inbound", base / "data", base / "stock")
             if imported["snapshot"] != inputs["import_snapshot"]:
-                raise Stale("Import files changed since your review. Open Import review before saving")
+                raise Stale("Import files changed since your review. Open Import review first")
         signed = witness.assess(inputs["witness"], base / "witness") if inputs["witness"] is not None else None
+        yield base, imported, signed
+
+
+def run(inputs, files):
+    """Compute from the given bytes only, never from the working folders."""
+    inputs = {**LATER, **inputs}
+    if set(inputs) != set(INPUTS):
+        raise ValueError("Scenario inputs are incomplete")
+    with laid_out(inputs, files) as (base, imported, signed):
+        data, stock = base / "data", base / "stock"
         action = None
         if inputs["option"]:
             shown = compare(inputs["order"], inputs["delay"], inputs["hold"], imported, data, stock, base / "recovery", signed)

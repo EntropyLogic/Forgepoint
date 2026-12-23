@@ -16,7 +16,7 @@ Open http://127.0.0.1:8765 and stop with Ctrl+C. On Windows use py -3 instead of
     python3 importer.py --verify
     python3 recovery.py
 
-The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. The fifth prints the recovery comparison. See docs/DEMO.md for the walkthrough. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
+The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. The fifth prints the recovery comparison. python3 briefing.py prints a decision brief. See docs/DEMO.md for a five-minute tour and longer walkthroughs. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
 
 ## Saved scenarios and signed events (optional)
 This version needs PostgreSQL running locally (tested with 16) and a few Python packages. The commands above keep working without either.
@@ -33,6 +33,11 @@ Open http://127.0.0.1:8766. Set FORGEPOINT_DATABASE_URL to use a database other 
 
 This runs every test, including the database ones. They create and drop their own temporary database. Without the setting, they are skipped when PostgreSQL or the packages are missing.
 
+## Benchmark
+    .venv/bin/python benchmark.py
+
+It takes about 15 seconds. docs/BENCHMARK.md holds the recorded results and the machine they came from.
+
 ## Map
 - engine.py reads the data directory, validates links, schedules work and returns traces.
 - importer.py checks the raw supplier CSVs, quarantines bad rows with reasons and records lineage. It writes nothing.
@@ -42,11 +47,13 @@ This runs every test, including the database ones. They create and drop their ow
 - scenario.py runs, replays and compares a scenario from an exact set of files.
 - witness.py checks signed QA events and decides which operations are held.
 - witness holds the synthetic trust roster, weld mapping and signed events.
+- briefing.py writes a decision brief from engine output, with sources and no AI.
+- benchmark.py times the demo and generated factories.
 - service holds the FastAPI app, SQL migrations and PostgreSQL storage.
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
-- index.html contains the dependency table and timeline. No remote assets.
-- docs contains scope, tradeoffs, risks, roadmap and tests.
+- index.html contains the whole planner workspace. No remote assets.
+- docs contains scope, tradeoffs, risks, roadmap, the tour, benchmark results and the architecture review.
 - PROJECT_STATE.md distinguishes the running code from future work.
 
 Synthetic fixtures only. The simulated Witness hold is hand-authored and unsigned. The signed Witness events use worthless public demo keys. This project is independent of all employers, manufacturers and government programs.

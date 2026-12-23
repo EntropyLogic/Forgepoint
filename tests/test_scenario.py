@@ -1,5 +1,8 @@
+import json
 from unittest import TestCase
+from unittest.mock import patch
 
+import app
 import scenario
 from importer import run_import
 from materials import ConfigError
@@ -36,6 +39,15 @@ class ScenarioTests(TestCase):
         for option in ("O-5", "O-6", "O-99", "WAIT"):
             with self.subTest(option), self.assertRaises(NotPossible):
                 side(option=option)
+
+    def test_live_routes_use_one_copy_of_the_files(self):
+        files = read_files()
+        files["data/orders.csv"] = files["data/orders.csv"].replace(b"2027-01-08", b"2027-01-09")
+        with patch.object(scenario, "read_files", return_value=files) as read:
+            nodes = json.loads(app.answer("/api/scenario", "delay=14")[2])["nodes"]
+            wait = json.loads(app.answer("/api/recovery", "delay=14")[2])["options"][0]
+        self.assertEqual({n["id"]: n["late"] for n in nodes}["SHIP-A"], 10)
+        self.assertEqual((wait["deliveries"][0]["late"], read.call_count), (10, 2))
 
     def test_unsafe_paths_are_refused(self):
         for path in ("../x.csv", "data/../../x.csv", "/etc/x.csv", "other/x.csv"):

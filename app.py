@@ -3,9 +3,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import json
+import briefing
 from engine import simulate
-from importer import ConfigError, preview, run_import
+from importer import ConfigError, preview
 from recovery import compare
+import scenario
 import witness
 
 HEADERS = {
@@ -14,22 +16,25 @@ HEADERS = {
 }
 
 
-def calculate(query, recovering):
+def calculate(query, route):
     q = parse_qs(query, strict_parsing=True, max_num_fields=6)
-    allowed = {"po", "delay", "hold", "snapshot", "witness"} | (set() if recovering else {"materials"})
+    allowed = {"po", "delay", "hold", "snapshot", "witness"} | ({"materials"} if route == "scenario" else set())
     if set(q) - allowed or any(len(v) != 1 for v in q.values()):
         raise ValueError()
     hold, stock = q.get("hold", ["0"])[0], q.get("materials", ["0"])[0]
     if hold not in ("0", "1") or stock not in ("0", "1"):
         raise ValueError()
-    imported = None
-    if "snapshot" in q:
-        imported = run_import()
-        if imported["snapshot"] != q["snapshot"][0]:
-            return None
     inputs = q.get("po", ["PO-71"])[0], int(q.get("delay", ["14"])[0]), hold == "1"
-    signed = witness.assess(int(q["witness"][0])) if "witness" in q else None
-    return compare(*inputs, imported=imported, signed=signed) if recovering else simulate(*inputs, imported=imported, materials=stock == "1", signed=signed)
+    snapshot, through = q.get("snapshot", [None])[0], int(q["witness"][0]) if "witness" in q else None
+    settings = dict(zip(("order", "delay", "hold"), inputs), source="curated" if snapshot is None else "import", import_snapshot=snapshot, witness=through)
+    if route == "briefing":
+        return briefing.build(settings)
+    # One copy of the files per request, so an edit halfway through cannot mix two versions.
+    with scenario.laid_out(settings, scenario.read_files()) as (base, imported, signed):
+        where = dict(imported=imported, root=base / "data", stock=base / "stock", signed=signed)
+        if route == "recovery":
+            return compare(*inputs, recovery=base / "recovery", **where)
+        return simulate(*inputs, materials=stock == "1", **where)
 
 
 def answer(path, query):
@@ -39,18 +44,18 @@ def answer(path, query):
         return 200, "text/html; charset=utf-8", Path(__file__).with_name("index.html").read_bytes()
     if path == "/api/v1/status":
         data = dict(saving=False)
-    elif path in ("/api/scenario", "/api/recovery"):
+    elif path in ("/api/scenario", "/api/recovery", "/api/briefing"):
         try:
-            data = calculate(query, path == "/api/recovery")
+            data = calculate(query, path.removeprefix("/api/"))
         except ConfigError as exc:
             print(f"Setup file error: {ascii(str(exc))}")
             return failed(500, "Setup files are invalid. See the server terminal")
         except witness.Unavailable as exc:
             return failed(501, str(exc))
+        except scenario.Stale:
+            return failed(409, "Import files changed. Review the preview again")
         except (ValueError, KeyError, OSError, TypeError):
             return failed(400, "Check scenario inputs or data files")
-        if data is None:
-            return failed(409, "Import files changed. Review the preview again")
     elif path == "/api/witness":
         try:
             q = parse_qs(query, strict_parsing=True, max_num_fields=1) if query else {}

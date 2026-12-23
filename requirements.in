@@ -1,0 +1,7 @@
+# Direct packages. requirements.txt pins these and everything they need, with hashes:
+# uv pip compile --universal --python-version 3.11 --generate-hashes requirements.in -o requirements.txt
+cryptography
+fastapi
+httpx
+psycopg[binary]
+uvicorn

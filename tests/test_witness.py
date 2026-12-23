@@ -157,6 +157,19 @@ class HoldTests(SignedCase):
             r = self.judge(seal(raw, key))
             self.assertEqual((self.state(r), r["holds"][0]["id"]), ("Held", "REVIEW-WP-042/W-017"))
 
+    def test_unplaced_signed_rejection_holds_what_it_could_mean(self):
+        for raw, expected in ((payload("SIM-1", 1, package="WP-042", weld="W-999"), ["Held", "No accepted events"]), (payload("SIM-1", 1, weld="W-999"), ["Held", "Held"]),
+                              (b"not json", ["Held", "Held"]), (payload("SIM-1", 1, weld=7), ["Held", "Held"])):
+            r = self.judge(seal(raw))
+            self.assertEqual([w["status"] for w in r["welds"]], expected)
+        clear = self.judge(seal(self.reject), seal(self.release(), "qa-1"), seal(payload("SIM-8", 1, weld="W-999")))
+        self.assertEqual(self.state(clear), "Held")
+
+    def test_wrong_signer_cannot_hide_the_real_event(self):
+        for order in permutations([seal(self.reject), seal(self.release(), "qa-1"), seal(self.release(), "insp-1")]):
+            r = self.judge(*order)
+            self.assertEqual((self.state(r), sorted(e["status"] for e in r["events"])), ("Released", ["accepted", "accepted", "quarantined"]))
+
     def test_unsigned_text_cannot_create_a_hold(self):
         r = self.judge(seal(self.reject, signed_by="visitor"), self.reject)
         self.assertEqual((self.state(r), r["holds"]), ("No accepted events", []))
