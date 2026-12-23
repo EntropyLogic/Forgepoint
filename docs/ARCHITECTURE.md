@@ -16,7 +16,7 @@ Run the graph twice. Slip equals forecast minus baseline. Late days equal max(0,
 ## Supplier import (M1)
 GET /api/import returns a preview and accepts no parameters. Nothing is written. Adding snapshot=ID to /api/scenario uses the accepted rows, and returns HTTP 409 if any input no longer matches the ID. A mapping file error returns HTTP 500 and stops the whole import.
 
-The manifest lists each file with its column names, one date format and the columns kept but not used. Suppliers and orders resolve through exact IDs, names or aliases.csv. Matching ignores case, spacing and punctuation. Two possible targets quarantine the row.
+The manifest lists each file with its column names, one date format and one unit and the columns kept but not used. Suppliers and orders resolve through exact IDs, names or aliases.csv. Matching ignores case, spacing and punctuation. Two possible targets quarantine the row.
 
 | Code | Meaning |
 |---|---|
@@ -25,6 +25,8 @@ The manifest lists each file with its column names, one date format and the colu
 | AMBIGUOUS_ALIAS | One value has several targets |
 | LINK_MISMATCH | The order belongs to another supplier |
 | BAD_DATE, DATE_OUT_OF_RANGE | Not a date in the declared format, or outside the manifest window |
+| BAD_QUANTITY, OVER_ORDERED | Not a positive number, or more than the order line |
+| UNIT_MISMATCH | The file counts in a different unit from the order line |
 | DUPLICATE_ID | A repeat with the same values. The first row stays |
 | CONFLICTING_DUPLICATE | One ID with different values. No row stays |
 | MULTIPLE_RECEIPTS | Several record IDs for one order. No row stays |
@@ -32,3 +34,15 @@ The manifest lists each file with its column names, one date format and the colu
 A record ID is SUPPLIER:KEY. Every row keeps its file, physical line, untouched cells, and the rule and mapping row behind each normalized value. A byte-identical resend is ignored as a file.
 
 The snapshot ID hashes importer version, mapping files, raw files and data files. The digest hashes the full result. In an import scenario the accepted rows replace all curated ETAs, so an order without one has an unknown date, as does its downstream work. Baseline then means imported dates with no delay or hold. Each node carries evidence, the source values behind its forecast or the reasons it has none.
+
+## Material check (M2)
+Adding materials=1 to /api/scenario checks quantities. Without it, the M0 assumption of enough material still applies and M0 results are unchanged.
+
+materials.py reads the stock directory and allocates in this order:
+1. Reject any lot, order line or demand with an unknown part, a missing or wrong revision, a different unit, a bad quantity, a duplicate ID or a status other than Available.
+2. Fill valid reservations. If reservations on one source, or for one demand, total too much, all of them are rejected. A usable source named by a rejected reservation is withheld from everyone.
+3. Fill remaining demands by priority. Priorities must be unique. Lots are used before orders, each in file order.
+
+Allocation does not depend on dates, so a delay never changes who gets material. Order links to an operation are replaced by the orders that actually supply it. Shelf stock is ready at the planning start. An operation needs its full quantity, so a partly filled demand has no date and its status is Short. The status order is Held, Short, Unknown, and every blocker is listed.
+
+With an import, the accepted supplier quantity replaces the ordered quantity. An order without an accepted receipt keeps its ordered quantity but has no date. The import snapshot covers the stock files. The response also includes a separate stock digest.

@@ -14,3 +14,12 @@
 - Accept a valid row even when a quarantined row may concern the same order, and show that row beside it.
 - Require the import preview before imported dates can be used. The browser enforces the visit and the API enforces the snapshot ID.
 - Add evidence, blockers, inbound and snapshot to the scenario response. All M0 fields and values are unchanged and pinned in tests/golden.
+
+## M2
+- Keep the material check optional. M0 stays a fixed regression case, and the two answers can be compared.
+- Never convert units. A box of bearings is unusable until someone records a pack size.
+- Compare every quantity with one required revision per part. Effectivity and interchangeable revisions are out of scope.
+- Let a lower-priority demand keep a partial allocation. It shows what is missing, but that stock is not offered to anyone else.
+- Use decimals, not floats, so 0.1 M plus 0.2 M equals 0.3 M.
+- Keep one receipt per order. Split deliveries need a date for each part of an allocation. MULTIPLE_RECEIPTS stays until then.
+- Check the Host header on the local server, following a security review of the M1 commit.

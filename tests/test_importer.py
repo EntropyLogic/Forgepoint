@@ -146,12 +146,24 @@ class RowTests(Batch):
         self.assertEqual(codes(self.only_elm("EM-1,Elm Mill,PO-93,2207-01-05,1\n")),
                          {"elm-mill.csv#2": ["DATE_OUT_OF_RANGE"]})
 
+    def test_bad_quantities(self):
+        for value in ("0", "-4", "1,000", "12 EA", "=6*10", "1e3", "NaN"):
+            with self.subTest(value):
+                self.assertEqual(codes(self.only_elm(f'EM-1,Elm Mill,PO-93,2027-01-05,"{value}"\n')), {"elm-mill.csv#2": ["BAD_QUANTITY"]})
+        self.assertEqual(codes(self.only_elm("EM-1,Elm Mill,PO-93,2027-01-05,60.5\n")), {"elm-mill.csv#2": ["OVER_ORDERED"]})
+        self.assertEqual(self.only_elm("EM-1,Elm Mill,PO-93,2027-01-05,59.50\n")["accepted"][0]["quantity"], "59.5")
+
+    def test_file_unit_must_match_the_order(self):
+        path = self.root / "manifest.json"
+        path.write_text(path.read_text().replace('"unit": "M"', '"unit": "FT"'))
+        self.assertEqual(codes(self.only_elm("EM-1,Elm Mill,PO-93,2027-01-05,60\n")), {"elm-mill.csv#2": ["UNIT_MISMATCH"]})
+
     def test_all_reasons_are_reported(self):
         r = self.only_elm("EM-1,Nobody,PO-404,never,1\n")
         self.assertEqual(codes(r), {"elm-mill.csv#2": ["UNKNOWN_SUPPLIER", "MISSING_LINK", "BAD_DATE"]})
 
     def test_blank_fields(self):
-        self.assertEqual(codes(self.only_elm(",,, ,\n")), {"elm-mill.csv#2": ["MISSING_VALUE"] * 4})
+        self.assertEqual(codes(self.only_elm(",,, ,\n")), {"elm-mill.csv#2": ["MISSING_VALUE"] * 5})
 
     def test_same_id_same_values_keeps_one(self):
         r = self.only_elm("EM-1,Elm Mill,PO-93,2027-01-05,1\nem 1,ELM MILL,po93,2027-01-05,1\n")
@@ -304,6 +316,16 @@ class ApiTests(TestCase):
         snapshot = json.loads(body)["snapshot"]
         status, body = self.get(f"/api/scenario?delay=0&snapshot={snapshot}")
         self.assertEqual((status, json.loads(body)["snapshot"]), (200, snapshot))
+
+    def test_material_check_is_optional(self):
+        self.assertNotIn("materials", json.loads(self.get("/api/scenario")[1]))
+        status, body = self.get("/api/scenario?delay=0&materials=1")
+        self.assertEqual((status, json.loads(body)["materials"]["demands"][1]["short"]), (200, "4"))
+        self.assertEqual(self.get("/api/scenario?materials=2")[0], 400)
+
+    def test_foreign_host_is_refused(self):
+        self.assertEqual(self.get("/api/scenario", headers={"Host": "evil.example"})[0], 421)
+        self.assertEqual(self.get("/", headers={"Host": "localhost:" + self.url.rsplit(":", 1)[1]})[0], 200)
 
     def test_errors(self):
         self.assertEqual(self.get("/api/scenario?snapshot=stale")[0], 409)

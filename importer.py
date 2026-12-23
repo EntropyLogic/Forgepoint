@@ -14,20 +14,17 @@ from datetime import date
 from pathlib import Path
 
 from engine import DATA, simulate
+from materials import STOCK, ConfigError, quantity, read_parts, read_stock
 
 INBOUND = Path(__file__).parent / "inbound"
-VERSION = "m1.1"
+VERSION = "m2.1"
 MAX_BYTES, MAX_ROWS, MAX_CELL = 64 * 1024, 500, 500
-FIELDS = ("record", "supplier", "order", "eta")
+FIELDS = ("record", "supplier", "order", "eta", "quantity")
 FORMATS = {
     "YYYY-MM-DD": r"(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})",
     "MM/DD/YYYY": r"(?P<m>\d{2})/(?P<d>\d{2})/(?P<y>\d{4})",
     "DD/MM/YYYY": r"(?P<d>\d{2})/(?P<m>\d{2})/(?P<y>\d{4})",
 }
-
-
-class ConfigError(ValueError):
-    """A trusted mapping file is wrong. The whole import stops."""
 
 
 class FileRejected(ValueError):
@@ -138,7 +135,7 @@ def load_manifest(raw):
         for f in m["files"]:
             headers = [f["columns"][k] for k in FIELDS] + f["preserve"]
             if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.csv", f["file"]) or f["date_format"] not in FORMATS
-                    or set(f["columns"]) != set(FIELDS) or len(set(headers)) != len(headers)):
+                    or not isinstance(f["unit"], str) or not f["unit"].strip() or set(f["columns"]) != set(FIELDS) or len(set(headers)) != len(headers)):
                 raise ConfigError(f"manifest.json: invalid entry for {f['file']}")
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise ConfigError(f"manifest.json: missing or malformed ({type(exc).__name__})") from None
@@ -153,10 +150,10 @@ def reason(code, message, column=None, raw=None, refs=()):
     return dict(code=code, message=message, column=column, raw=raw, refs=list(refs))
 
 
-def read_row(spec, header, line, cells, maps, window):
+def read_row(spec, header, line, cells, maps, window, lines):
     """Resolve one row independently. Cross-row checks run later."""
     row = dict(ref=f"{spec['file']}#{line}", file=spec["file"], line=line, record_id=None,
-               supplier=None, order=None, eta=None, order_candidates=[], fields=[], reasons=[],
+               supplier=None, order=None, eta=None, quantity=None, unit=spec["unit"], order_candidates=[], fields=[], reasons=[],
                raw=[dict(column=header[i] if i < len(header) else f"(extra cell {i + 1})", value=v)
                     for i, v in enumerate(cells)])
     fail = lambda *a, **k: row["reasons"].append(reason(*a, **k))
@@ -178,7 +175,7 @@ def read_row(spec, header, line, cells, maps, window):
     for field in FIELDS:
         column = spec["columns"][field]
         text = raw[column].strip()
-        if not text or (field != "eta" and not match_key(text)):
+        if not text or (field in ("record", "supplier", "order") and not match_key(text)):
             fail("MISSING_VALUE", f"{column} is blank or has no usable characters", column, raw[column])
         elif field in ("supplier", "order"):
             found = maps.find(field, text)
@@ -208,6 +205,11 @@ def read_row(spec, header, line, cells, maps, window):
                 fail("DATE_OUT_OF_RANGE", f"{value} is outside the accepted window {window[0]} to {window[1]}", column, raw[column])
             else:
                 keep(field, value.isoformat(), f"read as {fmt}", ["manifest.json"])
+        elif field == "quantity":
+            if quantity(text) is None:
+                fail("BAD_QUANTITY", "Not a positive number with up to three decimals", column, raw[column])
+            else:
+                keep(field, str(quantity(text)), f"counted in {spec['unit']}", ["manifest.json"])
         else:
             keep(field, match_key(text).upper(), "record key")
     key = row.pop("record", None)
@@ -218,8 +220,18 @@ def read_row(spec, header, line, cells, maps, window):
         if owner != row["supplier"]:
             fail("LINK_MISMATCH", f"{row['order']} is linked to {owner or 'no supplier'}, not {row['supplier']}",
                  spec["columns"]["order"], raw[spec["columns"]["order"]], [ref] if ref else [])
+    if row["order"] and not any(r["code"] == "LINK_MISMATCH" for r in row["reasons"]):
+        ref, line_item = lines.get(row["order"], (None, None))
+        column = spec["columns"]["quantity"]
+        if not line_item:
+            fail("MISSING_LINK", f"{row['order']} has no single order line to check the quantity against", column, raw[column])
+        elif line_item["unit"] != spec["unit"]:
+            fail("UNIT_MISMATCH", f"This file counts in {spec['unit']}, but {row['order']} was ordered in {line_item['unit']}. No conversion is assumed",
+                 column, raw[column], [ref])
+        elif row["quantity"] and quantity(line_item["qty"]) and quantity(row["quantity"]) > quantity(line_item["qty"]):
+            fail("OVER_ORDERED", f"More than the {line_item['qty']} {line_item['unit']} ordered on {row['order']}", column, raw[column], [ref])
     # What this row claims, for deciding whether a repeated ID agrees with itself.
-    row["claim"] = {spec["columns"][f]: row[f] or raw[spec["columns"][f]].strip() for f in ("order", "eta")}
+    row["claim"] = {spec["columns"][f]: row[f] or raw[spec["columns"][f]].strip() for f in ("order", "eta", "quantity")}
     row["claim"].update((c, raw[c].strip()) for c in spec["preserve"])
     return row
 
@@ -255,7 +267,7 @@ def cross_check(rows):
                                            refs=[o["ref"] for o in group if o is not r]))
 
 
-def run_import(root=INBOUND, data=DATA):
+def run_import(root=INBOUND, data=DATA, stock=STOCK):
     config = {}
     for name in ("manifest.json", "suppliers.csv", "aliases.csv", "order_links.csv"):
         try:
@@ -265,11 +277,16 @@ def run_import(root=INBOUND, data=DATA):
     reference = {p.name: p.read_bytes() for p in sorted(data.iterdir()) if p.suffix in (".csv", ".json")}
     manifest, window = load_manifest(config["manifest.json"])
     maps = Mappings(config, reference["orders.csv"])
+    tables, stock_digests = read_stock(stock)
+    read_parts(tables)
+    lines = {}
+    for ref, row in tables["order_lines.csv"]:
+        lines[row["order"]] = (None, None) if row["order"] in lines else (ref, row)
 
     files, rows, seen = [], [], {}
     for spec in manifest["files"]:
         entry = dict(file=spec["file"], sha256=None, status="read", rows=0, accepted=0, quarantined=0,
-                     date_format=spec["date_format"], preserved=spec["preserve"], reason=None)
+                     date_format=spec["date_format"], unit=spec["unit"], preserved=spec["preserve"], reason=None)
         files.append(entry)
         try:
             try:
@@ -289,7 +306,7 @@ def run_import(root=INBOUND, data=DATA):
                                    f"Missing: {', '.join(missing) or 'none'}. Unexpected or repeated: {', '.join(extra) or 'repeated name'}")
             seen[entry["sha256"]] = spec["file"]
             entry["rows"] = len(body)
-            rows += [read_row(spec, header, line, cells, maps, window) for line, cells in body]
+            rows += [read_row(spec, header, line, cells, maps, window, lines) for line, cells in body]
         except FileRejected as exc:
             entry.update(status="rejected", reason=reason(exc.code, str(exc)))
     cross_check(rows)
@@ -308,7 +325,7 @@ def run_import(root=INBOUND, data=DATA):
 
     inputs = dict(importer=VERSION, config={k: sha(v) for k, v in config.items()},
                   reference={k: sha(v) for k, v in reference.items()},
-                  files=[[f["file"], f["sha256"]] for f in files])
+                  stock=stock_digests, files=[[f["file"], f["sha256"]] for f in files])
     result = dict(batch=manifest["batch"], mapping_version=manifest["mapping_version"], importer=VERSION,
                   snapshot=sha(canonical_json(inputs).encode())[:16], inputs=inputs,
                   counts=dict(rows=len(rows), accepted=len(accepted), quarantined=len(quarantined),
@@ -319,9 +336,9 @@ def run_import(root=INBOUND, data=DATA):
     return result
 
 
-def preview(root=INBOUND, data=DATA):
+def preview(root=INBOUND, data=DATA, stock=STOCK):
     """Import result plus its effect on commitments. The engine does all date math."""
-    result = run_import(root, data)
+    result = run_import(root, data, stock)
     plan = {n["id"]: n for n in simulate(delay=0, root=data)["nodes"]}
     imported = simulate(delay=0, root=data, imported=result)["nodes"]
     impact = [dict(id=n["id"], name=n["name"], due=n["due"], curated=plan[n["id"]]["forecast"],

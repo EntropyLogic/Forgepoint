@@ -1,0 +1,7 @@
+lot,part,revision,qty,unit,status
+LOT-101,BRG-20,B,8,EA,Available
+LOT-102,BRG-20,A,30,EA,Available
+LOT-103,BRG-20,B,2,BOX,Available
+LOT-104,BRG-20,B,12,EA,QA hold
+LOT-105,BRG-20,,6,EA,Available
+LOT-201,TUBE-40,A,10,M,Available

@@ -14,3 +14,11 @@ Interview discussion — Ask which assumptions would fail first on a real floor.
 4. Choose Use accepted rows in a scenario. A is unknown, B is one day late and C is on time.
 5. Add the Witness hold. A now lists both the hold and PO-93, so a QA release alone would not give it a date.
 6. Run python3 importer.py --verify to replay the import.
+
+## Material walkthrough (M2)
+1. Use the curated plan, reset, then tick Check material. Line B changes from on time to material short.
+2. Read the demand table. Drive module and test bench need 28 and 24 bearings. Only 48 are usable: 8 on the shelf and 40 on PO-71. The drive module has priority, so the bench is 4 short.
+3. Read the supply table. Other bearings are in the building, but they are the wrong revision, counted in boxes, on QA hold or missing a revision.
+4. See reservation R-02. Someone reserved 4 bearings for the bench from the lot on QA hold, so it covers nothing.
+5. Line C keeps its date because its tubing is reserved from LOT-201.
+6. Delay PO-71 by 14 days. Line A is still nine days late. Line B stays short, because time does not fix a quantity problem.

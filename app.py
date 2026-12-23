@@ -9,25 +9,33 @@ from importer import ConfigError, preview, run_import
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        # A page on another domain can point its name at loopback. Only answer to our own names.
+        port = self.server.server_port
+        if self.headers.get_all("Host") not in ([f"127.0.0.1:{port}"], [f"localhost:{port}"]):
+            return self.send_error(421, "Open the dashboard at 127.0.0.1")
         route = urlsplit(self.path)
         if route.path == "/":
             body = Path(__file__).with_name("index.html").read_bytes()
             mime = "text/html; charset=utf-8"
         elif route.path == "/api/scenario":
             try:
-                q = parse_qs(route.query, strict_parsing=True, max_num_fields=4)
-                if set(q) - {"po", "delay", "hold", "snapshot"} or any(len(v)!=1 for v in q.values()):
+                q = parse_qs(route.query, strict_parsing=True, max_num_fields=5)
+                if set(q) - {"po", "delay", "hold", "snapshot", "materials"} or any(len(v)!=1 for v in q.values()):
                     raise ValueError()
                 hold = q.get("hold", ["0"])[0]
-                if hold not in ("0", "1"):
+                stock = q.get("materials", ["0"])[0]
+                if hold not in ("0", "1") or stock not in ("0", "1"):
                     raise ValueError()
                 imported = None
                 if "snapshot" in q:
                     imported = run_import()
                     if imported["snapshot"] != q["snapshot"][0]:
                         return self.send_error(409, "Import files changed. Review the preview again")
-                data = simulate(q.get("po",["PO-71"])[0], int(q.get("delay",["14"])[0]), hold=="1", imported=imported)
+                data = simulate(q.get("po",["PO-71"])[0], int(q.get("delay",["14"])[0]), hold=="1", imported=imported, materials=stock=="1")
                 body = json.dumps(data,default=str).encode()
+            except ConfigError as exc:
+                print(f"Setup file error: {ascii(str(exc))}")
+                return self.send_error(500, "Setup files are invalid. See the server terminal")
             except (ValueError, KeyError, OSError, TypeError):
                 return self.send_error(400, "Check scenario inputs or data files")
             mime = "application/json"

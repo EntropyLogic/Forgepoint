@@ -1,7 +1,7 @@
 {
   "fixture": true,
   "batch": "SIM-BATCH-001",
-  "mapping_version": "1",
+  "mapping_version": "2",
   "eta_from": "2026-10-01",
   "eta_to": "2027-12-31",
   "files": [
@@ -12,12 +12,13 @@
         "record": "Confirm #",
         "supplier": "Vendor",
         "order": "Customer PO",
-        "eta": "Est. Delivery"
+        "eta": "Est. Delivery",
+        "quantity": "Qty"
       },
       "preserve": [
-        "Qty",
         "Notes"
-      ]
+      ],
+      "unit": "EA"
     },
     {
       "file": "delta-works.csv",
@@ -26,11 +27,11 @@
         "record": "Ref",
         "supplier": "Supplier Name",
         "order": "Your Order",
-        "eta": "Promise Date"
+        "eta": "Promise Date",
+        "quantity": "Pieces"
       },
-      "preserve": [
-        "Pieces"
-      ]
+      "preserve": [],
+      "unit": "EA"
     },
     {
       "file": "delta-works-resend.csv",
@@ -39,11 +40,11 @@
         "record": "Ref",
         "supplier": "Supplier Name",
         "order": "Your Order",
-        "eta": "Promise Date"
+        "eta": "Promise Date",
+        "quantity": "Pieces"
       },
-      "preserve": [
-        "Pieces"
-      ]
+      "preserve": [],
+      "unit": "EA"
     },
     {
       "file": "elm-mill.csv",
@@ -52,11 +53,11 @@
         "record": "record_id",
         "supplier": "supplier",
         "order": "po",
-        "eta": "eta"
+        "eta": "eta",
+        "quantity": "length_m"
       },
-      "preserve": [
-        "length_m"
-      ]
+      "preserve": [],
+      "unit": "M"
     },
     {
       "file": "blue-ridge.csv",
@@ -65,9 +66,11 @@
         "record": "Ref",
         "supplier": "Supplier",
         "order": "Order",
-        "eta": "ETA"
+        "eta": "ETA",
+        "quantity": "Qty"
       },
-      "preserve": []
+      "preserve": [],
+      "unit": "EA"
     }
   ]
 }

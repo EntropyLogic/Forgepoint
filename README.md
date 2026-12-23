@@ -20,6 +20,8 @@ The second command prints the default scenario as JSON. The third prints the sup
 ## Map
 - engine.py reads the data directory, validates links, schedules work and returns traces.
 - importer.py checks the raw supplier CSVs, quarantines bad rows with reasons and records lineage. It writes nothing.
+- materials.py allocates stock and inbound orders to operations and explains anything it cannot use.
+- stock holds the fictional parts, lots, order lines, demands and reservations.
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
 - index.html contains the dependency table and timeline. No remote assets.

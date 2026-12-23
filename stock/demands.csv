@@ -1,0 +1,6 @@
+id,task,part,revision,qty,unit,priority
+D-01,DRIVE,BRG-20,B,28,EA,1
+D-02,BENCH,BRG-20,B,24,EA,2
+D-03,FRAME,TUBE-40,A,60,M,3
+D-04,WIRE,CBL-8,C,12,EA,4
+D-05,CART,TUBE-40,A,10,M,5
