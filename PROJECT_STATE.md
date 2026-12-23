@@ -1,9 +1,9 @@
-# Project state • M4 complete
-Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery. M4 adds an optional FastAPI and PostgreSQL service with saved scenarios, replay and diff, plus a dependency graph.
+# Project state • M5 complete
+Python standard library and plain HTML/JS. M0 is unchanged: three inbound orders, seven operations, three commitments and a synthetic QA hold. M1 adds a read-only import of five messy synthetic supplier files with aliases, record IDs, lineage, quarantine reasons, a preview and replay. M2 adds an optional material check with stock lots, demands, reservations, units and revisions. M3 compares recovery options by fictional cost and effect on each delivery. M4 adds an optional FastAPI and PostgreSQL service with saved scenarios, replay and diff, plus a dependency graph. M5 adds synthetic signed QA events, checked against pinned keys, that place and clear holds.
 
 Without the material check the model assumes all material within a PO is sufficient for every dependent task. Capacity, real identity, authentication, actual Witness verification and AI are absent. Dates are deterministic fixture outputs, never measured results.
 
-Next gate is M5. Append date, revision, environment, tests, results and limitations here after each change.
+Next gate is M6. Append date, revision, environment, tests, results and limitations here after each change.
 
 ## Log
 ### M0 starter
@@ -68,7 +68,7 @@ Limitations
 - An option cannot be saved, applied to the schedule view or exported. That is M4.
 
 ### 2026-12-23 • M4
-Revision: engine m4.0, on top of commit eb964c2.
+Revision: engine m4.0, committed as 29e1251.
 Environment: macOS (Darwin 25.5.0), Python 3.11.15 with the pinned packages, Python 3.14.8 without them, PostgreSQL 16.13.
 
 | Check | Result |
@@ -90,3 +90,26 @@ Limitations
 - Concurrent saves were not load tested, and no speed was measured.
 - The test client prints a deprecation warning about httpx. It does not affect the service.
 - No screen reader was tried.
+
+### 2026-12-23 • M5
+Revision: engine m5.0, on top of commit 29e1251.
+Environment: as for M4, plus cryptography 51.0.1.
+
+| Check | Result |
+|---|---|
+| Full suite with packages and PostgreSQL required, Python 3.11 | 136 passed (110 from M4, 25 signed event, 1 service) |
+| Suite without packages, Python 3.14 | 120 run: 96 passed, 24 signed event tests and the service module skipped |
+| importer.py --verify | REPLAY MATCHES |
+| M0 golden responses, data files and original tests | Unchanged |
+| Browser at 1280x900 and 375x812 | Quality, schedule, recovery, save and diff usable with signed events, no page-level horizontal overflow |
+| app.py without packages | Quality tab and Signed events choice are hidden |
+
+The browser check found that the event slider started at 0, so Signed events applied no holds. Fixed and rechecked: it now starts with every received event.
+
+Limitations
+- Events are files in a folder. There is no receiver, and no connection to a real Witness system.
+- If the newest events never arrive, nothing shows that they are missing.
+- Signing times are the signer's own claim.
+- A signed rejection for a weld that is not in packages.csv cannot hold an operation. The Quality view reports it for review.
+- A review hold clears only when the event files are corrected. There is no resolution step in the app.
+- The cryptography has not been reviewed independently.

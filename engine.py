@@ -89,14 +89,15 @@ def arrival(key, node, po, delay, rush):
     return day
 
 
-def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, demands, rush):
+def evidence(key, nodes, holds, path, blockers, forecast, po, delay, imported, demands, rush):
     """List the source values behind one date, or what is stopping it."""
     item = lambda ref, column, raw, value, note: dict(ref=ref, column=column, raw=raw, value=value, note=note)
     out = []
     if forecast is None:
         for b in blockers:
-            if b == event["event"]:
-                out.append(item("witness.json", "blocks", event["blocks"], None, f"Simulated QA hold {b}: {event['reason']}"))
+            if b in holds:
+                h = holds[b]
+                out.append(item(h["ref"], h["column"], h["raw"], None, h["note"]))
             elif b in demands:
                 d = demands[b]
                 why = "; ".join(r["message"] for r in d["reasons"]) or f"{d['allocated']} {d['unit']} usable, {d['short']} {d['unit']} short"
@@ -137,7 +138,22 @@ def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported, d
     return out
 
 
-def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materials=False, stock=stockroom.STOCK, recovery=None):
+def find_holds(nodes, demands, event, hold, signed):
+    """Every active hold by ID. An unusable one stops the run instead of being dropped."""
+    if not signed:
+        return {event["event"]: dict(blocks=event["blocks"], ref="witness.json", column="blocks", raw=event["blocks"],
+                                     note=f"Simulated QA hold {event['event']}: {event['reason']}")} if hold else {}
+    for w in signed["welds"]:
+        if w["operation"] not in nodes or nodes[w["operation"]]["inbound"]:
+            raise ValueError(f"Unknown operation at {w['ref']}")
+    holds = {h["id"]: h for h in signed["holds"]}
+    if len(holds) != len(signed["holds"]) or set(holds) & (set(nodes) | set(demands)):
+        raise ValueError("A signed hold reuses an existing ID")
+    return holds
+
+
+def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materials=False, stock=stockroom.STOCK, recovery=None, signed=None):
+    """Run one scenario. `signed` is a witness.assess() result and replaces the simulated hold."""
     receipts = {r["order"]: r for r in imported["accepted"]} if imported else {}
     recovery = recovery or {}
     purchases, rush = recovery.get("purchases", ()), recovery.get("expedites", {})
@@ -149,7 +165,11 @@ def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materia
     if po not in nodes or not nodes[po]["inbound"] or type(delay) is not int or not 0 <= delay <= 60 or type(hold) is not bool:
         raise ValueError("Choose a known purchase order, 0–60 days and a boolean hold")
 
-    def walk(extra, blocked, rush):
+    if signed and hold:
+        raise ValueError("Use either the simulated hold or signed events")
+    holds = find_holds(nodes, demands, event, hold, signed)
+
+    def walk(extra, holds, rush):
         finish, paths, blockers = {}, {}, {}
         for key in order:
             node = nodes[key]
@@ -158,9 +178,10 @@ def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materia
             blockers[key] = list(dict.fromkeys(b for p in parents for b in blockers[p]))
             short = [d["id"] for d in node["demands"] if not d["filled"]]
             blockers[key] += short
-            if blocked and key == event["blocks"]:
-                finish[key], paths[key] = None, [event["event"], key]
-                blockers[key].insert(0, event["event"])
+            held = [h for h, x in holds.items() if x["blocks"] == key]
+            if held:
+                finish[key], paths[key] = None, [held[0], key]
+                blockers[key][:0] = held
                 continue
             if node["inbound"] and not node["eta"]:
                 finish[key], paths[key], blockers[key] = None, [key], [key]
@@ -179,22 +200,24 @@ def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None, materia
             paths[key] = (paths[driver] if driver else []) + [key]
         return finish, paths, blockers
 
-    base, _, _ = walk(0, False, {})
-    forecast, paths, blockers = walk(delay, hold, rush)
+    base, _, _ = walk(0, {}, {})
+    forecast, paths, blockers = walk(delay, holds, rush)
     results = []
     for key in order:
         n, day = nodes[key], forecast[key]
         slip = (day-base[key]).days if day else None
         late = max(0, (day-n["due"]).days) if day and n["due"] else None
-        status = ("Held" if event["event"] in blockers[key] else "Short" if set(blockers[key]) & set(demands) else "Unknown") if not day else "Late" if late else "Shifted" if slip else "Stable"
-        why = evidence(key, nodes, event, paths[key], blockers[key], day, po, delay, imported, demands, rush)
+        status = ("Held" if set(blockers[key]) & set(holds) else "Short" if set(blockers[key]) & set(demands) else "Unknown") if not day else "Late" if late else "Shifted" if slip else "Stable"
+        why = evidence(key, nodes, holds, paths[key], blockers[key], day, po, delay, imported, demands, rush)
         public = {k: v for k, v in n.items() if k not in ("inbound", "receipt", "raw", "demands")}
         results.append(dict(id=key, **public, inbound=n["inbound"], blockers=blockers[key], evidence=why, baseline=base[key], forecast=day,
                             slip=slip, late=late, status=status, path=paths[key]))
-    out = dict(order=po, delay=delay, hold=hold, event=event, nodes=results,
+    out = dict(order=po, delay=delay, hold=hold, event=None if signed else event, nodes=results,
                snapshot=imported["snapshot"] if imported else None)
     if supply:
         out["materials"] = supply
+    if signed:
+        out["witness"] = {k: signed[k] for k in ("through", "total", "snapshot", "welds")}
     return out
 
 

@@ -150,6 +150,15 @@ class ApiTests(TestCase):
         self.assertTrue(self.path(option, "/replay").json()["matches"])
         self.assertIn("Revision A", self.save(422, option="O-5")["detail"])
 
+    def test_signed_events_are_saved_and_replayed(self):
+        held, clear = self.save(witness=4), self.save(witness=5)
+        self.assertEqual([s["deliveries"][0]["status"] for s in (held, clear)], ["Held", "Late"])
+        self.assertTrue(self.path(held, "/replay").json()["matches"])
+        d = self.client.get(f"/api/v1/scenarios/{held['id']}/diff/{clear['id']}").json()
+        self.assertEqual(d["inputs"], [dict(input="witness", left=4, right=5)])
+        self.save(422, witness=10)
+        self.save(422, witness=1, hold=True)
+
     def test_bad_input_is_refused_and_not_saved(self):
         with db.connect() as conn:
             before = conn.execute("SELECT count(*) AS n FROM scenario").fetchone()

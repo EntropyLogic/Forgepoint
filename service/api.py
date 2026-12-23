@@ -29,6 +29,7 @@ class NewScenario(BaseModel):
     source: Literal["curated", "import"] = "curated"
     import_snapshot: Text(64) | None = None
     option: Text(40) | None = None
+    witness: int | None = Field(default=None, ge=0, le=200)
 
     @model_validator(mode="after")
     def check(self):
@@ -36,6 +37,8 @@ class NewScenario(BaseModel):
             raise ValueError("Text cannot contain null characters")
         if (self.source == "import") != (self.import_snapshot is not None):
             raise ValueError("Send import_snapshot only with source import")
+        if self.hold and self.witness is not None:
+            raise ValueError("Use either the simulated hold or signed events")
         if self.option:
             self.materials = True
         return self

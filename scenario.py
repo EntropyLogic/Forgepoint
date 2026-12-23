@@ -12,12 +12,14 @@ from tempfile import TemporaryDirectory
 from engine import DATA, simulate
 from importer import INBOUND, canonical_json, run_import
 from materials import STOCK
+import witness
 from recovery import RECOVERY, compare, read_options
 
 HERE = Path(__file__).parent
-FOLDERS = {"data": DATA, "stock": STOCK, "inbound": INBOUND, "recovery": RECOVERY}
-VERSION = "m4.0"
-INPUTS = ("order", "delay", "hold", "materials", "source", "import_snapshot", "option")
+FOLDERS = {"data": DATA, "stock": STOCK, "inbound": INBOUND, "recovery": RECOVERY, "witness": witness.WITNESS}
+VERSION = "m5.0"
+INPUTS = ("order", "delay", "hold", "materials", "source", "import_snapshot", "option", "witness")
+LATER = {"witness": None}  # Inputs added after the first saved scenarios, with what their absence means.
 
 
 class Stale(ValueError):
@@ -34,7 +36,7 @@ def sha(raw):
 
 def code_version():
     """The label plus a hash of the calculation code, so a silent edit still shows."""
-    code = b"".join((HERE / f"{n}.py").read_bytes().replace(b"\r\n", b"\n") for n in ("engine", "importer", "materials", "recovery", "scenario"))
+    code = b"".join((HERE / f"{n}.py").read_bytes().replace(b"\r\n", b"\n") for n in ("engine", "importer", "materials", "recovery", "scenario", "witness"))
     return f"{VERSION}+{sha(code)[:12]}"
 
 
@@ -67,6 +69,7 @@ def snapshot_id(files):
 
 def run(inputs, files):
     """Compute from the given bytes only, never from the working folders."""
+    inputs = {**LATER, **inputs}
     if set(inputs) != set(INPUTS):
         raise ValueError("Scenario inputs are incomplete")
     with TemporaryDirectory() as tmp:
@@ -86,9 +89,10 @@ def run(inputs, files):
             imported = run_import(base / "inbound", data, stock)
             if imported["snapshot"] != inputs["import_snapshot"]:
                 raise Stale("Import files changed since your review. Open Import review before saving")
+        signed = witness.assess(inputs["witness"], base / "witness") if inputs["witness"] is not None else None
         action = None
         if inputs["option"]:
-            shown = compare(inputs["order"], inputs["delay"], inputs["hold"], imported, data, stock, base / "recovery")
+            shown = compare(inputs["order"], inputs["delay"], inputs["hold"], imported, data, stock, base / "recovery", signed)
             choice = next((o for o in shown["options"] if o["id"] == inputs["option"] and o["id"] != "WAIT"), None)
             if not choice:
                 raise NotPossible(f"There is no recovery option called {inputs['option']}")
@@ -96,7 +100,7 @@ def run(inputs, files):
                 raise NotPossible("; ".join(r["message"] for r in choice["reasons"]))
             action = next(o for o in read_options(base / "recovery")[0] if o["id"] == inputs["option"])
         result = simulate(inputs["order"], inputs["delay"], inputs["hold"], root=data, imported=imported,
-                          materials=inputs["materials"] or bool(action), stock=stock, recovery=action)
+                          materials=inputs["materials"] or bool(action), stock=stock, recovery=action, signed=signed)
         if action:
             result["option"] = {k: choice[k] for k in ("id", "name", "cost", "currency", "actions")}
     return json.loads(json.dumps(result, default=str))
@@ -125,5 +129,6 @@ def diff(left, right):
         changes.append(dict(id=key, name=(x or y)["name"], delivery=bool((x or y)["due"]), left=pair[0], right=pair[1],
                             days=(date.fromisoformat(y["forecast"]) - date.fromisoformat(x["forecast"])).days if known else None))
     files = sorted(k for k in {*left["files"], *right["files"]} if left["files"].get(k) != right["files"].get(k))
-    inputs = [dict(input=k, left=left["inputs"][k], right=right["inputs"][k]) for k in INPUTS if left["inputs"][k] != right["inputs"][k]]
+    a, b = ({**LATER, **side["inputs"]} for side in (left, right))
+    inputs = [dict(input=k, left=a[k], right=b[k]) for k in INPUTS if a[k] != b[k]]
     return dict(inputs=inputs, files=files, same_engine=left["engine"] == right["engine"], changes=changes)

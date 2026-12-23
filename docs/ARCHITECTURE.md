@@ -79,3 +79,28 @@ The engine version is a label plus a hash of the calculation code, read when the
 Migrations are numbered SQL files, applied in one transaction under a lock. Each file's hash is recorded, and an edited or unknown migration is refused. The service will not start with migrations pending. Triggers refuse updates, deletes and truncation on all four scenario tables.
 
 The dependency graph is drawn in the browser from engine output. The browser decides positions only. The trace table carries the same information for keyboard and screen reader use.
+
+## Signed QA events (M5)
+witness.py reads three things. trust.json is the roster of pinned public keys and what each may sign. packages.csv maps a weld to its package revision and operation. events holds signed events in the order they arrived.
+
+Each event is an envelope with a payload, a key ID and an Ed25519 signature over a fixed prefix plus the exact payload bytes. The signature is checked before the payload is parsed, and an unverified payload is never displayed.
+
+| Step | Quarantine reasons |
+|---|---|
+| Envelope and signature | MALFORMED, UNKNOWN_KEY, BAD_SIGNATURE |
+| Fields | BAD_PAYLOAD |
+| Signer | SIGNER_MISMATCH, KEY_REVOKED, KEY_EXPIRED, NOT_AUTHORIZED |
+| Mapping | UNKNOWN_WELD, REVISION_MISMATCH |
+| Order | CONFLICT, MISSING_PRIOR, BROKEN_CHAIN, BAD_LINK |
+
+Events for one weld form a chain: each has a position and names the hash of the one before. A release must name an open rejection on the same weld. An exact copy is marked REPLAY and not counted again. Two different events with the same ID or position are both quarantined. The whole set is judged together, so arrival order cannot change which welds are held.
+
+| Evidence | Effect |
+|---|---|
+| Accepted rejection | Hold until its own release is accepted |
+| Accepted, linked release | Clears that one rejection |
+| Quarantined release | Clears nothing |
+| Signed rejection with a problem, or a broken or conflicting chain | Hold for review |
+| Anything without a valid trusted signature | Nothing |
+
+The engine receives finished holds and treats them like any other blocker, so recovery options cannot buy past them. A scenario stores how many events had arrived, along with the roster, mapping and event files.

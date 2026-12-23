@@ -1,0 +1,39 @@
+{
+  "fixture": true,
+  "keys": [
+    {
+      "key_id": "insp-1",
+      "name": "Synthetic inspector",
+      "may": [
+        "Reject"
+      ],
+      "public_key": "50a7275dfdac145d21c6d4dcc49763b5690a149d860e30475fee15622786b606",
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_to": "2027-12-31T00:00:00Z",
+      "revoked": false
+    },
+    {
+      "key_id": "qa-1",
+      "name": "Synthetic release authority",
+      "may": [
+        "Reject",
+        "Release"
+      ],
+      "public_key": "3082ae3e8ae1f2ff37a17e22fb45a76053d82cb80c6e7ff0e772d4040f777f84",
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_to": "2027-12-31T00:00:00Z",
+      "revoked": false
+    },
+    {
+      "key_id": "insp-0",
+      "name": "Synthetic former inspector",
+      "may": [
+        "Reject"
+      ],
+      "public_key": "49d314e58b7da7fe552920c4ffae7e95d6787b4ca2fdacd296637821734bcd3f",
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_to": "2027-12-31T00:00:00Z",
+      "revoked": true
+    }
+  ]
+}

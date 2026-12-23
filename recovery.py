@@ -96,9 +96,9 @@ def problems(option, result):
     return out
 
 
-def compare(po="PO-71", delay=14, hold=False, imported=None, root=DATA, stock=STOCK, recovery=RECOVERY):
+def compare(po="PO-71", delay=14, hold=False, imported=None, root=DATA, stock=STOCK, recovery=RECOVERY, signed=None):
     options, digest = read_options(recovery)
-    run = lambda option=None: simulate(po, delay, hold, root=root, imported=imported, materials=True, stock=stock, recovery=option)
+    run = lambda option=None: simulate(po, delay, hold, root=root, imported=imported, materials=True, stock=stock, recovery=option, signed=signed)
     due = lambda result: {n["id"]: n for n in sorted(result["nodes"], key=lambda n: n["id"]) if n["due"]}
     waiting = run()
     wait = due(waiting)
@@ -131,7 +131,7 @@ def compare(po="PO-71", delay=14, hold=False, imported=None, root=DATA, stock=ST
         out.append(describe(option, result, problems(option, result)))
     winners = [o for o in out if o["meets_all"]]
     low = min((o["cost"] for o in winners), default=None)
-    return dict(order=po, delay=delay, hold=hold, snapshot=waiting["snapshot"], stock=waiting["materials"]["snapshot"], recovery=digest,
+    return dict(order=po, delay=delay, hold=hold, snapshot=waiting["snapshot"], witness=waiting.get("witness"), stock=waiting["materials"]["snapshot"], recovery=digest,
                 cheapest=[o["id"] for o in winners if o["cost"] == low], options=out)
 
 

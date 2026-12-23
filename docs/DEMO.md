@@ -40,3 +40,17 @@ Start the optional service from the README and open port 8766.
 4. Open Saved and choose Show differences. Line A is 10 days earlier and Line B gains a date.
 5. Choose Replay on either one. It recomputes from the stored files and gives the same result.
 6. Change a date in data/orders.csv and replay again. The result still matches, and the changed file is named. Undo the edit afterwards.
+
+## Signed event walkthrough (M5)
+Start the optional service from the README and open Quality. Move the slider to receive one event at a time.
+
+1. At 1, an inspector rejects W-017. Choose Use these events in the schedule: Line A is held.
+2. At 2, the same event arrives again and is ignored.
+3. At 3, a forged release fails its signature check. The hold stays.
+4. At 4, the inspector signs a release without the authority to do so. The hold stays.
+5. At 5, the release authority signs a linked release. Line A has a date again.
+6. At 6 and 7, W-031 is rejected and released.
+7. At 8, a different event claims the same position as that release. Both are quarantined and Line B is held for review.
+8. At 9, an unknown key signs a release. Nothing changes.
+
+Save the scenario at 4 and again at 5, then compare them under Saved.

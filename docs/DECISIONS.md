@@ -40,3 +40,12 @@
 - Make saved scenarios append-only. There are no users yet, so nobody could be held to account for an edit or deletion.
 - Recompute on the server when saving. A result sent by the browser is never trusted.
 - Open one database connection per request. A pool can wait until there is more than one user.
+
+## M5
+- Use Ed25519 through the cryptography package. Python has no signature support of its own, and hand-written cryptography is not acceptable.
+- Sign exact bytes instead of re-serialized JSON, so no canonical form has to be agreed.
+- Hold when signed evidence is doubtful. A false hold costs time, while a false release could ship a bad weld.
+- Give unverified messages no effect at all. Otherwise anyone could stop the line with a forged file.
+- Treat a revoked key as never valid. Its own dates cannot be trusted after a compromise, so releases it signed stop counting.
+- Keep the simulated hold and the unsigned M0 sample. They are labeled as simulated and cannot be combined with signed events.
+- Commit the fixture generator with key seeds that are plainly public. They protect nothing and make the fixtures reproducible.

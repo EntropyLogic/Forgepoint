@@ -47,7 +47,7 @@ class ScenarioTests(TestCase):
             run({**BASE, "materials": True}, {k: v for k, v in read_files().items() if not k.startswith("stock/")})
 
     def test_version_names_the_code(self):
-        self.assertRegex(scenario.engine_version(), r"^m4\.0\+[0-9a-f]{12}$")
+        self.assertRegex(scenario.engine_version(), r"^m5\.0\+[0-9a-f]{12}$")
 
     def test_diff(self):
         d = diff(side(delay=0), side(delay=14))

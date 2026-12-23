@@ -6,6 +6,7 @@ import json
 from engine import simulate
 from importer import ConfigError, preview, run_import
 from recovery import compare
+import witness
 
 HEADERS = {
     "Cache-Control": "no-store",
@@ -14,8 +15,8 @@ HEADERS = {
 
 
 def calculate(query, recovering):
-    q = parse_qs(query, strict_parsing=True, max_num_fields=5)
-    allowed = {"po", "delay", "hold", "snapshot"} | (set() if recovering else {"materials"})
+    q = parse_qs(query, strict_parsing=True, max_num_fields=6)
+    allowed = {"po", "delay", "hold", "snapshot", "witness"} | (set() if recovering else {"materials"})
     if set(q) - allowed or any(len(v) != 1 for v in q.values()):
         raise ValueError()
     hold, stock = q.get("hold", ["0"])[0], q.get("materials", ["0"])[0]
@@ -27,7 +28,8 @@ def calculate(query, recovering):
         if imported["snapshot"] != q["snapshot"][0]:
             return None
     inputs = q.get("po", ["PO-71"])[0], int(q.get("delay", ["14"])[0]), hold == "1"
-    return compare(*inputs, imported=imported) if recovering else simulate(*inputs, imported=imported, materials=stock == "1")
+    signed = witness.assess(int(q["witness"][0])) if "witness" in q else None
+    return compare(*inputs, imported=imported, signed=signed) if recovering else simulate(*inputs, imported=imported, materials=stock == "1", signed=signed)
 
 
 def answer(path, query):
@@ -43,10 +45,23 @@ def answer(path, query):
         except ConfigError as exc:
             print(f"Setup file error: {ascii(str(exc))}")
             return failed(500, "Setup files are invalid. See the server terminal")
+        except witness.Unavailable as exc:
+            return failed(501, str(exc))
         except (ValueError, KeyError, OSError, TypeError):
             return failed(400, "Check scenario inputs or data files")
         if data is None:
             return failed(409, "Import files changed. Review the preview again")
+    elif path == "/api/witness":
+        try:
+            q = parse_qs(query, strict_parsing=True, max_num_fields=1) if query else {}
+            if set(q) - {"through"}:
+                raise ValueError()
+            data = dict(available=True, **witness.assess(int(q["through"][0]) if q else None)) if witness.AVAILABLE else dict(available=False)
+        except ConfigError as exc:
+            print(f"Witness configuration error: {ascii(str(exc))}")
+            return failed(500, "Witness trust or mapping files are invalid. See the server terminal")
+        except ValueError:
+            return failed(400, "Choose how many received events to use")
     elif path == "/api/import":
         if query:
             return failed(400, "The preview takes no parameters")

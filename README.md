@@ -18,7 +18,7 @@ Open http://127.0.0.1:8765 and stop with Ctrl+C. On Windows use py -3 instead of
 
 The second command prints the default scenario as JSON. The third prints the supplier import preview. The fourth replays the import and compares it with inbound/replay.json. The fifth prints the recovery comparison. See docs/DEMO.md for the walkthrough. For agent-assisted development paste BUILD_PROMPT.md into Claude Code or Codex.
 
-## Saved scenarios (optional)
+## Saved scenarios and signed events (optional)
 This version needs PostgreSQL running locally (tested with 16) and a few Python packages. The commands above keep working without either.
 
     python3 -m venv .venv
@@ -40,6 +40,8 @@ This runs every test, including the database ones. They create and drop their ow
 - stock holds the fictional parts, lots, order lines, demands and reservations.
 - recovery.py compares the options in the recovery directory by cost and effect on deliveries. Costs are fictional.
 - scenario.py runs, replays and compares a scenario from an exact set of files.
+- witness.py checks signed QA events and decides which operations are held.
+- witness holds the synthetic trust roster, weld mapping and signed events.
 - service holds the FastAPI app, SQL migrations and PostgreSQL storage.
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
@@ -47,4 +49,4 @@ This runs every test, including the database ones. They create and drop their ow
 - docs contains scope, tradeoffs, risks, roadmap and tests.
 - PROJECT_STATE.md distinguishes the running code from future work.
 
-Synthetic fixtures only. The Witness event is a hand-authored simulation. This project is independent of all employers, manufacturers and government programs.
+Synthetic fixtures only. The simulated Witness hold is hand-authored and unsigned. The signed Witness events use worthless public demo keys. This project is independent of all employers, manufacturers and government programs.
