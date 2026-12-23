@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgepoint / Schedule impact</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#162424;font:16px/1.5 Arial,sans-serif}header,main{padding:24px max(5vw,(100vw - 1150px)/2)}header{background:#102325;color:white;display:flex;justify-content:space-between;align-items:center}header b{letter-spacing:1px}i{display:inline-block;width:21px;height:17px;background:repeating-linear-gradient(90deg,#c0f375 0 5px,transparent 5px 8px);transform:skew(-20deg);margin-right:10px}small,label,th,output{font:bold 12px/1.6 monospace;letter-spacing:.5px;text-transform:uppercase}h1{font-size:clamp(36px,5vw,65px);letter-spacing:-.06em;margin:10px 0}p{margin:0 0 20px;color:#475859}form,.cards{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}form{background:#1a3234;color:white;padding:24px;grid-template-columns:1.5fr 2fr 1.5fr 1.5fr auto;align-items:center}select,button{display:block;padding:12px;border:0;font:15px Arial;width:100%;margin-top:6px;background:white;color:#112526}button{cursor:pointer;background:#c0f375;font-weight:bold}input[type=range]{display:block;width:95%;accent-color:#c0f375}input[type=checkbox]{accent-color:#c0f375}article{padding:20px;background:white;border-top:3px solid #39715d}article.Late,article.Held{border-color:#d95424}article strong{display:block;font-size:28px;letter-spacing:-1px;margin:8px 0}.cards{margin:18px 0}h2{letter-spacing:-.04em;font-size:26px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;background:white}td,th{padding:12px;text-align:left;border-bottom:1px solid #dce0db}th{background:#dae2dc}.Late strong,.Held strong,td.Late,td.Held{color:#aa390e}code{font-size:13px}summary{cursor:pointer}#scroll{overflow:auto}footer{margin:24px 0;color:#456}#message{margin:18px 0;font-weight:600}#timeline{overflow:auto}svg{min-width:680px;width:100%;background:white}text{font:13px monospace;fill:#203334}nav{display:flex;gap:8px;margin-bottom:24px}nav button{width:auto;margin:0;background:#dae2dc}nav button[aria-pressed=true]{background:#102325;color:white}:focus-visible{outline:3px solid #d95424;outline-offset:2px}[hidden]{display:none!important}article.Unknown{border-color:#8a6500}.Unknown strong,td.Unknown{color:#765600}.review{display:grid;gap:12px}.review article{min-width:0}.bad{border-color:#d95424}.review h3{margin:0;font-size:17px;overflow-wrap:anywhere}.why{margin:10px 0;padding:0 0 0 18px}.why li{margin:4px 0}.why b{color:#aa390e}dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;margin:12px 0 0}dt{font:bold 12px/1.6 monospace}dd{margin:0;min-width:0}code{overflow-wrap:anywhere}.raw{white-space:pre-wrap;background:#eef1ec;padding:1px 4px}dd.hit .raw{background:#fbe3d9;outline:1px solid #d95424}.ev{white-space:normal;margin:8px 0;padding-left:18px;min-width:260px}#use{width:auto}.date{white-space:nowrap}td{vertical-align:top}@media(max-width:800px){form,.cards{grid-template-columns:1fr}header small{font-size:9px}.ev{min-width:0}td details[open]{width:190px;white-space:normal}}
+</style>
+<header><b><i></i>FORGEPOINT</b><small>Simulated factory / 01</small></header>
+<main><nav aria-label="Views"><button type="button" id="tab-plan" aria-pressed="true">Schedule</button><button type="button" id="tab-import" aria-pressed="false">Import review</button></nav><section id="view-plan"><h1>Schedule impact</h1><p>Move one shipment. Trace the consequences across three delivery commitments.</p>
+<form><label>Supplier dates<select id="source"><option value="">Curated plan</option><option value="import">Imported batch</option></select></label><label>Purchase order<select id="po"></select></label><label>Delay · <output id="days">14 days</output><input id="delay" type="range" min="0" max="60" value="14"></label><label><input id="hold" type="checkbox"> Witness hold · W-017</label><button type="button" id="reset">Reset to baseline</button></form>
+<div id="message" role="status"></div><div class="cards" id="cards"></div>
+<div id="timeline"></div><h2>Dependency trace</h2><p>Expand a row for its driving path and source references. Baseline and shift use the selected supplier dates with no delay or hold. Late days are measured against the delivery date. Unknown means a source date is missing. Held means QA has not released the work.</p>
+<div id="scroll"><table><thead><tr><th>Operation / source</th><th>Baseline</th><th>Forecast</th><th>Shift</th><th>State</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="view-import" hidden><h1>Import review</h1><p>Supplier files as received. Only accepted rows can set a date, and nothing here changes the plan.</p>
+<div id="import-message" role="status">Loading import preview.</div><div id="import-body"></div></section>
+<footer>Synthetic data only · Calendar days · Unlimited capacity · Local scenario, no production writeback</footer></main>
+<script>
+const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let batch=null
+const raw=v=>'<code class="raw">'+(v===''?'(blank)':esc(v))+'</code>'
+const evidence=list=>'<ul class="ev">'+list.map(e=>'<li>'+esc(e.note)+(e.raw===null?'':': '+(e.column?esc(e.column)+' = ':'')+raw(e.raw)+(e.value!==null&&String(e.value)!==e.raw?' → <span class="date">'+esc(e.value)+'</span>':''))+(e.ref?'<br><code>'+esc(e.ref)+'</code>':'')+'</li>').join('')+'</ul>'
+const forecast=n=>n.status==='Held'?'QA hold':n.status==='Unknown'?'Date unknown':n.late?n.late+(n.late===1?' day late':' days late'):'On time'
+function reasons(list){return '<ul class="why">'+list.map(r=>'<li><b>'+esc(r.code.replaceAll('_',' '))+'</b> '+(r.column?esc(r.column)+' = '+raw(r.raw)+'. ':'')+esc(r.message)+'.'+(r.refs.length?' See <code>'+esc(r.refs.join(', '))+'</code>':'')+'</li>').join('')+'</ul>'}
+async function loadImport(){
+ try{
+  const r=await fetch('/api/import')
+  if(!r.ok)throw Error()
+  batch=await r.json()
+ }catch(e){batch=null;$('import-body').replaceChildren();$('import-message').textContent='Import preview unavailable. Check the server terminal and the inbound mapping files.';return}
+ const c=batch.counts
+ $('import-message').textContent=c.rows+' rows read · '+c.accepted+' accepted · '+c.quarantined+' quarantined · '+c.files_rejected+' file rejected · '+c.files_replayed+' resend ignored'
+ $('import-body').innerHTML='<p>Batch '+esc(batch.batch)+' · Snapshot <code>'+esc(batch.snapshot)+'</code> · Same files and mappings always give this snapshot.</p><button type="button" id="use">Use accepted rows in a scenario</button>'
+ +'<h2>Effect on deliveries</h2><div class="cards">'+batch.impact.map(n=>'<article class="'+n.status+'"><small>'+esc(n.name)+'</small><strong>'+forecast(n)+'</strong>Due '+n.due+'<br>Curated plan '+n.curated+'<br>With import '+(n.imported||'Unknown')+'<details><summary>What drives this</summary>'+evidence(n.evidence)+'</details></article>').join('')+'</div>'
+ +'<h2>Quarantined rows</h2><div class="review">'+batch.quarantined.map(q=>{
+  const hit=new Set(q.reasons.map(r=>r.column))
+  return '<article class="bad"><h3>'+esc(q.ref)+(q.record_id?' · '+esc(q.record_id):'')+'</h3>'+reasons(q.reasons)+'<details><summary>Original row</summary><dl>'+q.raw.map(v=>'<div><dt>'+esc(v.column)+'</dt><dd class="'+(hit.has(v.column)?'hit':'')+'">'+raw(v.value)+'</dd></div>').join('')+'</dl></details></article>'}).join('')+'</div>'
+ +'<h2>Accepted rows</h2><div class="review">'+batch.accepted.map(a=>'<article><h3>'+esc(a.order)+' arrives '+esc(a.eta)+'</h3><code>'+esc(a.record_id)+' · '+esc(a.ref)+'</code><dl>'+a.fields.map(f=>'<div><dt>'+esc(f.column)+'</dt><dd>'+raw(f.raw)+' → <span class="date">'+esc(f.value)+'</span><br>'+esc(f.rule)+'<br><code>'+esc(f.refs.join(', '))+'</code></dd></div>').join('')+'</dl>'+(batch.claims[a.order]?'<p>Quarantined rows may also concern '+esc(a.order)+': <code>'+esc(batch.claims[a.order].join(', '))+'</code></p>':'')+'</article>').join('')+'</div>'
+ +'<h2>Files</h2><div class="review">'+batch.files.map(f=>'<article class="'+(f.status==='rejected'?'bad':'')+'"><h3>'+esc(f.file)+'</h3>'+(f.reason?reasons([f.reason]):f.rows+' rows · '+f.accepted+' accepted · '+f.quarantined+' quarantined<br>')+'Dates declared as '+esc(f.date_format)+(f.preserved.length?' · Kept but not used: '+esc(f.preserved.join(', ')):'')+(f.sha256?'<br><code>SHA-256 '+esc(f.sha256.slice(0,16))+'…</code>':'')+'</article>').join('')+'</div>'
+ $('use').onclick=()=>{$('source').value='import';$('po').replaceChildren();$('delay').value=0;$('hold').checked=false;show('plan');run()}
+}
+function show(view){for(const v of ['plan','import']){$('view-'+v).hidden=v!==view;$('tab-'+v).setAttribute('aria-pressed',v===view)}if(view==='import')loadImport()}
+let seq=0
+async function run(){
+ const id=++seq, delay=$('delay').value,hold=$('hold').checked
+ $('days').textContent=delay+' days'
+ try{
+ const imported=$('source').value==='import',query={po:$('po').value||'PO-71',delay,hold:hold?'1':'0'}
+ if(imported){if(!batch)throw Error('Open Import review first. Imported dates can be used once you have seen what was rejected.');query.snapshot=batch.snapshot}
+ const r=await fetch('/api/scenario?'+new URLSearchParams(query))
+ if(r.status===409)throw Error('Import files changed since your review. Open Import review before using them.')
+ if(!r.ok)throw Error('Scenario unavailable. Check the local server and fixtures.')
+ const {nodes,event}=await r.json()
+ if(seq!==id)return
+ if(!$('po').length)nodes.filter(n=>n.inbound).forEach(n=>$('po').add(new Option(n.id+' / '+n.name+(n.eta?'':' (no accepted date)'),n.id,false,n.id===query.po)))
+ const jobs=nodes.filter(n=>n.due).sort((a,b)=>a.id.localeCompare(b.id))
+ $('message').textContent=jobs.filter(n=>n.late>0).length+' late · '+jobs.filter(n=>n.status==='Held').length+' held · '+jobs.filter(n=>n.status==='Unknown').length+' unknown · '+(hold?event.event+' / '+event.reason:'No QA holds')+(imported?' · Snapshot '+batch.snapshot:'')
+ $('cards').innerHTML=jobs.map(n=>'<article class="'+n.status+'"><small>'+esc(n.name)+'</small><strong>'+forecast(n)+'</strong>Due '+n.due+'<br>Forecast '+(n.forecast||(n.status==='Held'?'Pending release':'Unknown'))+(n.blockers.length?'<br>Blocked by '+esc(n.blockers.join(', ')):'')+'</article>').join('')
+ const start=Date.parse('2027-01-04'),end=Math.max(...jobs.flatMap(j=>[Date.parse(j.due),Date.parse(j.forecast||j.due)]))
+ const x=d=>155+690*(Date.parse(d)-start)/(end-start)
+ $('timeline').innerHTML='<svg viewBox="0 0 900 210" role="img" aria-label="Delivery dates compared with baseline and due date"><text x="18" y="28">DELIVERY FORECAST      ○ BASELINE     │ DUE     ━ SCENARIO</text>'+jobs.map((n,i)=>{
+ const y=68+i*48
+ return '<g transform="translate(0 '+y+')"><text x="18" y="5">'+esc(n.id)+'</text><path stroke="#dbe1df" d="M155 0H850"/>'+(n.forecast?'<path stroke="'+(n.late?'#d95424':'#39715d')+'" stroke-width="8" d="M155 0H'+x(n.forecast)+'"/>':'<text x="160" y="-6">'+(n.status==='Held'?'HOLD':'UNKNOWN')+'</text>')+'<path d="M'+x(n.due)+' -13v26" stroke="#13282a" stroke-width="2"/>'+(n.baseline?'<circle cx="'+x(n.baseline)+'" cy="0" r="5" fill="white" stroke="#112526"/>':'')+'</g>'
+ }).join('')+'</svg>'
+ $('rows').innerHTML=nodes.map(n=>'<tr><td><details><summary>'+esc(n.name)+'</summary><code>'+esc(n.path.join(' → '))+'<br>'+esc(n.source)+'<br>'+esc(Object.values(n.parents).join(', '))+'</code>'+evidence(n.evidence)+'</details></td><td>'+(n.baseline||'Unknown')+'</td><td>'+(n.forecast||'Unknown')+'</td><td>'+(n.slip===null?'—':'+'+n.slip+'d')+'</td><td class="'+n.status+'">'+n.status+'</td></tr>').join('')
+ }catch(e){if(seq===id){$('message').textContent=e.message;for(const k of ['timeline','rows','cards'])$(k).replaceChildren()}}
+}
+for(const k of ['delay','hold','po'])$(k).oninput=run
+$('source').oninput=()=>{$('po').replaceChildren();run()}
+$('tab-plan').onclick=()=>{show('plan');run()};$('tab-import').onclick=()=>show('import')
+$('reset').onclick=()=>{$('delay').value=0;$('hold').checked=false;run()}
+run()
+</script></html>

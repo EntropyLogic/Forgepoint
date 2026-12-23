@@ -1,0 +1,73 @@
+{
+  "fixture": true,
+  "batch": "SIM-BATCH-001",
+  "mapping_version": "1",
+  "eta_from": "2026-10-01",
+  "eta_to": "2027-12-31",
+  "files": [
+    {
+      "file": "north-ridge.csv",
+      "date_format": "MM/DD/YYYY",
+      "columns": {
+        "record": "Confirm #",
+        "supplier": "Vendor",
+        "order": "Customer PO",
+        "eta": "Est. Delivery"
+      },
+      "preserve": [
+        "Qty",
+        "Notes"
+      ]
+    },
+    {
+      "file": "delta-works.csv",
+      "date_format": "DD/MM/YYYY",
+      "columns": {
+        "record": "Ref",
+        "supplier": "Supplier Name",
+        "order": "Your Order",
+        "eta": "Promise Date"
+      },
+      "preserve": [
+        "Pieces"
+      ]
+    },
+    {
+      "file": "delta-works-resend.csv",
+      "date_format": "DD/MM/YYYY",
+      "columns": {
+        "record": "Ref",
+        "supplier": "Supplier Name",
+        "order": "Your Order",
+        "eta": "Promise Date"
+      },
+      "preserve": [
+        "Pieces"
+      ]
+    },
+    {
+      "file": "elm-mill.csv",
+      "date_format": "YYYY-MM-DD",
+      "columns": {
+        "record": "record_id",
+        "supplier": "supplier",
+        "order": "po",
+        "eta": "eta"
+      },
+      "preserve": [
+        "length_m"
+      ]
+    },
+    {
+      "file": "blue-ridge.csv",
+      "date_format": "YYYY-MM-DD",
+      "columns": {
+        "record": "Ref",
+        "supplier": "Supplier",
+        "order": "Order",
+        "eta": "ETA"
+      },
+      "preserve": []
+    }
+  ]
+}

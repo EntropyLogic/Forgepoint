@@ -1,0 +1,3 @@
+# Import digests cover exact bytes. Never normalize line endings here.
+inbound/** -text
+data/** -text

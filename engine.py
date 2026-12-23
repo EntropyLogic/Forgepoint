@@ -1,0 +1,137 @@
+"""Earliest feasible finish dates for a synthetic, unlimited-capacity factory."""
+import csv
+import json
+from datetime import date, timedelta
+from graphlib import TopologicalSorter, CycleError
+from pathlib import Path
+
+DATA = Path(__file__).parent / "data"
+START = date(2027, 1, 4)
+
+
+def rows(root, filename):
+    with (root / filename).open(encoding="utf-8", newline="") as stream:
+        for line, row in enumerate(csv.DictReader(stream), 2):
+            yield row, f"{filename}#{line}"
+
+
+def load(root=DATA, imported=None):
+    """Imported receipts replace every curated ETA. A missing one stays None."""
+    nodes = {}
+    receipts = {r["order"]: r for r in imported["accepted"]} if imported else {}
+    for file in ("orders.csv", "tasks.csv"):
+        for r, source in rows(root, file):
+            key = r["id"].strip()
+            if not key or key in nodes:
+                raise ValueError(f"Invalid or duplicate ID at {source}")
+            days = int(r.get("days", 0))
+            if days < 0:
+                raise ValueError(f"Negative duration at {source}")
+            nodes[key] = dict(name=r["name"], days=days, source=source,
+                              eta=date.fromisoformat(r["eta"]) if "eta" in r else None,
+                              due=date.fromisoformat(r["due"]) if r.get("due") else None,
+                              parents={}, inbound="eta" in r, receipt=None,
+                              raw={k: r[k] for k in ("eta", "days", "due") if r.get(k)})
+            if imported and "eta" in r:
+                receipt = receipts.get(key)
+                nodes[key].update(receipt=receipt, eta=date.fromisoformat(receipt["eta"]) if receipt else None)
+    for r, source in rows(root, "dependencies.csv"):
+        a, b = r["before"], r["after"]
+        if a not in nodes or b not in nodes or nodes[b]["inbound"] or a in nodes[b]["parents"]:
+            raise ValueError(f"Invalid link at {source}")
+        nodes[b]["parents"][a] = source
+    event = json.loads((root / "witness.json").read_text(encoding="utf-8"))
+    if (event.get("fixture") is not True or event.get("decision") != "Reject"
+            or event.get("blocks") not in nodes):
+        raise ValueError("Invalid synthetic QA fixture")
+    try:
+        order = list(TopologicalSorter({k: n["parents"] for k,n in nodes.items()}).static_order())
+    except CycleError as exc:
+        raise ValueError(f"Cyclic route {exc.args[1]}") from exc
+    return nodes, order, event
+
+
+def evidence(key, nodes, event, path, blockers, forecast, po, delay, imported):
+    """List the source values behind one date, or what is stopping it."""
+    item = lambda ref, column, raw, value, note: dict(ref=ref, column=column, raw=raw, value=value, note=note)
+    out = []
+    if forecast is None:
+        for b in blockers:
+            if b == event["event"]:
+                out.append(item("witness.json", "blocks", event["blocks"], None, f"Simulated QA hold {b}: {event['reason']}"))
+            else:
+                refs = imported["claims"].get(b, [])
+                out.append(item(", ".join(refs) or None, None, None, None,
+                                f"No accepted receipt for {b}. " + ("Review the quarantined rows" if refs else "No row mentions it")))
+    else:
+        for step in path:
+            n = nodes[step]
+            if n["inbound"]:
+                r = n["receipt"]
+                if r:
+                    f = next(f for f in r["fields"] if f["field"] == "eta")
+                    out.append(item(r["ref"], f["column"], f["raw"], f["value"], f"{step} arrival, {f['rule']}"))
+                else:
+                    out.append(item(n["source"], "eta", n["raw"]["eta"], n["eta"], f"{step} arrival"))
+                if step == po and delay:
+                    out.append(item("scenario", "delay", str(delay), None, f"Simulated delay on {po}, calendar days"))
+                early = n["eta"] + timedelta(days=delay if step == po else 0) < START
+            else:
+                early = not n["parents"]
+            if early:
+                out.append(item("engine.py", "START", START.isoformat(), START, "Work cannot begin before the planning start"))
+            if n["days"]:
+                out.append(item(n["source"], "days", n["raw"]["days"], n["days"], f"{n['name']} duration, calendar days"))
+    if nodes[key]["due"]:
+        out.append(item(nodes[key]["source"], "due", nodes[key]["raw"]["due"], nodes[key]["due"], "Promise date, compared with the forecast"))
+    return out
+
+
+def simulate(po="PO-71", delay=14, hold=False, root=DATA, imported=None):
+    nodes, order, event = load(root, imported)
+    if po not in nodes or not nodes[po]["inbound"] or type(delay) is not int or not 0 <= delay <= 60 or type(hold) is not bool:
+        raise ValueError("Choose a known purchase order, 0–60 days and a boolean hold")
+
+    def walk(extra, blocked):
+        finish, paths, blockers = {}, {}, {}
+        for key in order:
+            node = nodes[key]
+            parents = list(node["parents"])
+            missing = [p for p in parents if finish[p] is None]
+            blockers[key] = list(dict.fromkeys(b for p in parents for b in blockers[p]))
+            if blocked and key == event["blocks"]:
+                finish[key], paths[key] = None, [event["event"], key]
+                blockers[key].insert(0, event["event"])
+                continue
+            if node["inbound"] and not node["eta"]:
+                finish[key], paths[key], blockers[key] = None, [key], [key]
+                continue
+            if missing:
+                finish[key], paths[key] = None, paths[missing[0]] + [key]
+                continue
+            driver = max(parents, key=finish.get, default=None)
+            ready = finish[driver] if driver else START
+            if node["eta"]:
+                ready = max(START, node["eta"] + timedelta(days=extra if key == po else 0))
+            finish[key] = ready + timedelta(days=node["days"])
+            paths[key] = (paths[driver] if driver else []) + [key]
+        return finish, paths, blockers
+
+    base, _, _ = walk(0, False)
+    forecast, paths, blockers = walk(delay, hold)
+    results = []
+    for key in order:
+        n, day = nodes[key], forecast[key]
+        slip = (day-base[key]).days if day else None
+        late = max(0, (day-n["due"]).days) if day and n["due"] else None
+        status = ("Held" if event["event"] in blockers[key] else "Unknown") if not day else "Late" if late else "Shifted" if slip else "Stable"
+        why = evidence(key, nodes, event, paths[key], blockers[key], day, po, delay, imported)
+        public = {k: v for k, v in n.items() if k not in ("inbound", "receipt", "raw")}
+        results.append(dict(id=key, **public, inbound=n["inbound"], blockers=blockers[key], evidence=why, baseline=base[key], forecast=day,
+                            slip=slip, late=late, status=status, path=paths[key]))
+    return dict(order=po, delay=delay, hold=hold, event=event, nodes=results,
+                snapshot=imported["snapshot"] if imported else None)
+
+
+if __name__ == "__main__":
+    print(json.dumps(simulate(), default=str, indent=2))

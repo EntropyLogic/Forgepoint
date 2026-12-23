@@ -1,0 +1,11 @@
+id,name,days,due
+FRAME,Fixture frame,3,
+WIRE,Control harness,4,
+DRIVE,Drive module,2,
+CELL,Assembly cell,3,
+SOAK,Acceptance run,2,
+SHIP-A,Line A delivery,0,2027-01-20
+BENCH,Test bench,4,
+SHIP-B,Line B delivery,0,2027-01-22
+CART,Material cart,6,
+SHIP-C,Line C delivery,0,2027-01-14

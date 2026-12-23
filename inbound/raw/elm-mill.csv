@@ -1,0 +1,7 @@
+record_id,supplier,po,eta,length_m
+EM-07,Elm Mill,PO-93,2027-01-05,60
+EM-07,Elm Mill,PO-93,2027-01-11,60
+EM-08,Elm Mill,PO-94,2027-01-09,15
+EM-09,Elm Mill Co,,2027-01-09,15
+EM-10,Elm Mill,PO-82,2027-01-07,15
+EM-11,Elm Mill,PO-93,2027-01-06

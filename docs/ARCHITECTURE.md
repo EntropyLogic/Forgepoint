@@ -1,0 +1,34 @@
+# Architecture
+## Running slice
+The browser calls GET /api/scenario?po=PO-71&delay=14&hold=0. Defaults match the example. Delay is an integer from 0 to 60. Hold is 0 or 1. Invalid inputs return HTTP 400. The response contains scenario inputs, fixture event and nodes in a valid precedence order. Dates are ISO calendar dates. Null forecast means blocked. A null late value on a normal operation means no due date applies.
+
+Every request reloads curated inputs. Build a directed acyclic graph from dependencies.csv. Each edge means finish-to-start. Receipt availability equals the later of the planning start and simulated ETA. Tasks begin when all parents have finished. Finish equals start plus duration in elapsed calendar days. Zero-day nodes represent delivery. A task with no parents begins January 4, 2027.
+
+Run the graph twice. Slip equals forecast minus baseline. Late days equal max(0, forecast minus due date). A hold propagates an unknown finish. The displayed path selects the first latest-finishing predecessor in CSV order on ties. Other direct dependencies remain visible as source references. The path is one explanation, not a complete critical-path analysis. Traversal is linear in nodes plus edges before copying paths. Long chains can make path storage quadratic.
+
+## Target system, staged
+- Keep a pure Python domain package. Add FastAPI with versioned schemas and PostgreSQL when multi-user persistence enters scope. Use migration scripts and immutable snapshot identifiers.
+- Source rows record file digest, row number, raw payload, mapping version and normalized entity. Keep rejected rows outside the active projection.
+- Scenario = snapshot ID + ordered overrides + engine version. Cache only by all three. Report all equally controlling dependencies.
+- Use Next.js and TypeScript for a later planner workspace, React Flow for the selected impact subgraph and a table alternative. Keep scheduling off the client.
+- Evaluate OR-Tools after capacity, work calendars and objectives exist. Always display infeasible and timeout states. Local Ollama summaries are optional after deterministic export.
+
+## Supplier import (M1)
+GET /api/import returns a preview and accepts no parameters. Nothing is written. Adding snapshot=ID to /api/scenario uses the accepted rows, and returns HTTP 409 if any input no longer matches the ID. A mapping file error returns HTTP 500 and stops the whole import.
+
+The manifest lists each file with its column names, one date format and the columns kept but not used. Suppliers and orders resolve through exact IDs, names or aliases.csv. Matching ignores case, spacing and punctuation. Two possible targets quarantine the row.
+
+| Code | Meaning |
+|---|---|
+| ROW_SHAPE, CELL_TOO_LONG, MISSING_VALUE | The row cannot be read safely |
+| UNKNOWN_SUPPLIER, MISSING_LINK | No known supplier or order matches |
+| AMBIGUOUS_ALIAS | One value has several targets |
+| LINK_MISMATCH | The order belongs to another supplier |
+| BAD_DATE, DATE_OUT_OF_RANGE | Not a date in the declared format, or outside the manifest window |
+| DUPLICATE_ID | A repeat with the same values. The first row stays |
+| CONFLICTING_DUPLICATE | One ID with different values. No row stays |
+| MULTIPLE_RECEIPTS | Several record IDs for one order. No row stays |
+
+A record ID is SUPPLIER:KEY. Every row keeps its file, physical line, untouched cells, and the rule and mapping row behind each normalized value. A byte-identical resend is ignored as a file.
+
+The snapshot ID hashes importer version, mapping files, raw files and data files. The digest hashes the full result. In an import scenario the accepted rows replace all curated ETAs, so an order without one has an unknown date, as does its downstream work. Baseline then means imported dates with no delay or hold. Each node carries evidence, the source values behind its forecast or the reasons it has none.

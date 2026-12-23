@@ -1,0 +1,16 @@
+# Decisions
+- Start with Python graphlib. It handles precedence without an external graph server. Revisit when graph queries exceed simple traversal.
+- Treat all timestamps as day boundaries. Elapsed days include weekends. Shift calendars must arrive before manufacturing use.
+- Differentiate unknown from late. QA supplies no release estimate, so a blocked path has no forecast.
+- Start with a simulated interface to Witness. A real connector would require a trust contract and separate approval.
+- Keep scenarios ephemeral. Reset removes overrides. Production persistence requires identity and audit history.
+- Prefer source-backed calculations over generated answers. A later model may summarize verified output and cite row IDs. It cannot change state.
+
+## M1
+- Quarantine every row in a conflict. File order and recency are not evidence of which value is right.
+- Declare one date format per file. 06/01/2027 is valid both ways, so inference would be a guess.
+- Never fall back to the curated ETA when an import has no accepted receipt. The date is unknown.
+- Accept one receipt per order. Split deliveries need quantities, which arrive in M2.
+- Accept a valid row even when a quarantined row may concern the same order, and show that row beside it.
+- Require the import preview before imported dates can be used. The browser enforces the visit and the API enforces the snapshot ID.
+- Add evidence, blockers, inbound and snapshot to the scenario response. All M0 fields and values are unchanged and pinned in tests/golden.
