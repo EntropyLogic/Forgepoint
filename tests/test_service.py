@@ -221,7 +221,7 @@ class ApiTests(TestCase):
 
     def test_dashboard_routes_match_app(self):
         import app
-        for path, query in (("/", ""), ("/api/scenario", "delay=5"), ("/api/import", ""), ("/api/recovery", "delay=0")):
+        for path, query in (("/", ""), ("/brand/icon.svg", ""), ("/brand/geist.woff2", ""), ("/api/scenario", "delay=5"), ("/api/import", ""), ("/api/recovery", "delay=0")):
             r = self.client.get(path + ("?" + query if query else ""))
             self.assertEqual((r.status_code, r.content), (200, app.answer(path, query)[2]))
             self.assertEqual(r.headers["content-security-policy"], app.HEADERS["Content-Security-Policy"])

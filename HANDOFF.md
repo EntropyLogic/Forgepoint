@@ -9,6 +9,7 @@ M6 is complete, and so is the v1 roadmap. Run the README commands first, includi
 - app.py: answer() serves the shared routes for both servers.
 - engine.py: find_holds() turns simulated or signed holds into blockers.
 - inbound, stock and recovery: fixtures kept as exact bytes. Keep data as the golden regression case.
+- brand: identity kit. index.html repeats the values in brand/forgepoint.css and the logo, and tests/test_brand.py fails if they drift. app.py serves only the files in ASSETS.
 - docs/media: README video and screenshots. Recapture them when the interface changes.
 - tests/golden: M0 responses captured before M1. Do not regenerate them.
 

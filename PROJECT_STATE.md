@@ -140,3 +140,15 @@ Limitations
 Revision: on top of commit b4e8c50. No application code changed.
 
 docs/media holds seven screenshots and a 2:21 captioned video of the FastAPI service running on a temporary database. For the video only, the page was enlarged and captions, title cards and a drawn pointer were added. Still frames were checked. The recording script is not in the repository, so the media must be recaptured by hand if the interface changes. The full suite passed (149) and importer.py --verify reported REPLAY MATCHES.
+
+### 2026-12-23 • Identity
+Revision: on top of commit d903438. Engine, data and API results did not change. The page, app.py asset routes and content policy did.
+
+| Check | Result |
+|---|---|
+| Full suite with packages and PostgreSQL required, Python 3.11 | 152 passed (149 from M6, 3 brand) |
+| Suite without packages, Python 3.14 | 134 run: 107 passed, 27 skipped |
+| Every view at 1280x900, 800x900 and 375x812, headless Chromium | Both fonts loaded, no page errors, no page-level horizontal overflow |
+| Late, on time, held, unknown and short states | Each shown with its symbol and text |
+
+Screenshots and video were recaptured with the new design. On phones the import table scrolls sideways inside its own panel to reach the last date column. Safari, Firefox and screen readers were not tested.

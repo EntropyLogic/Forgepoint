@@ -1,0 +1,25 @@
+/* Forgepoint • identity 01. Opt in with the variables below. */
+:root {
+  --fp-petrol: #102325;
+  --fp-signal: #C0F375;
+  --fp-paper: #F2F3EF;
+  --fp-oxide: #AA390E;
+  --fp-panel: #FFFFFF;
+  --fp-divider: #CBD3CF;
+  --fp-muted: #475859;
+  --fp-on-time: #285F49;
+  --fp-held: #783754;
+  --fp-unknown: #765600;
+  --fp-short: #765600;
+  --fp-sans: "Geist", "Inter", system-ui, sans-serif;
+  --fp-mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  --fp-heading: 600 clamp(1.75rem, 3vw, 2.5rem)/1.1 var(--fp-sans);
+  --fp-body: 400 1rem/1.5 var(--fp-sans);
+  --fp-label: 400 .75rem/1.4 var(--fp-mono);
+  --fp-value: 400 .875rem/1.45 var(--fp-mono);
+  --fp-control: 600 .9375rem/1.25 var(--fp-sans);
+  --fp-gap: 8px;
+  --fp-edge: 24px;
+  --fp-row: 44px;
+  --fp-radius: 2px;
+}

@@ -56,3 +56,9 @@
 - Hold every weld that an unplaced signed rejection could mean. This follows the M5 rule and corrects the first version.
 - Publish benchmark results with the machine, command and worst case. Generated factories show scaling, not plant performance.
 - Lock packages by hash in requirements.txt and list direct ones in requirements.in.
+
+## Identity
+- Follow brand/Usage.md: petrol navigation, one lime primary action per view, white tables on paper, and a symbol beside every delivery state.
+- Bundle Geist and Geist Mono. The kit leaves them out, but local copies keep the page the same offline and on every computer.
+- Repeat the kit's CSS values in index.html, so it stays one file. A test compares the two.
+- Keep full ISO dates in tables, where the brand sheet shows short ones. The year stays visible and matches the source files.

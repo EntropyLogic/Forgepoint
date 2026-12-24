@@ -1,19 +1,173 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgepoint / Schedule impact</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/brand/icon.svg"><title>Forgepoint / Schedule impact</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#162424;font:16px/1.5 Arial,sans-serif}header,main{padding:24px max(5vw,(100vw - 1150px)/2)}header{background:#102325;color:white;display:flex;justify-content:space-between;align-items:center}header b{letter-spacing:1px}i{display:inline-block;width:21px;height:17px;background:repeating-linear-gradient(90deg,#c0f375 0 5px,transparent 5px 8px);transform:skew(-20deg);margin-right:10px}small,label,th,output{font:bold 12px/1.6 monospace;letter-spacing:.5px;text-transform:uppercase}h1{font-size:clamp(36px,5vw,65px);letter-spacing:-.06em;margin:10px 0}p{margin:0 0 20px;color:#475859}form,.cards{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}form{background:#1a3234;color:white;padding:24px;grid-template-columns:1.5fr 2fr 1.5fr 1.5fr auto;align-items:center}select,button{display:block;padding:12px;border:0;font:15px Arial;width:100%;margin-top:6px;background:white;color:#112526}button{cursor:pointer;background:#c0f375;font-weight:bold}input[type=range]{display:block;width:95%;accent-color:#c0f375}input[type=checkbox]{accent-color:#c0f375}article{padding:20px;background:white;border-top:3px solid #39715d}article.Late,article.Held{border-color:#d95424}article strong{display:block;font-size:28px;letter-spacing:-1px;margin:8px 0}.cards{margin:18px 0}h2{letter-spacing:-.04em;font-size:26px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;background:white}td,th{padding:12px;text-align:left;border-bottom:1px solid #dce0db}th{background:#dae2dc}.Late strong,.Held strong,td.Late,td.Held{color:#aa390e}code{font-size:13px}summary{cursor:pointer}#scroll{overflow:auto}footer{margin:24px 0;color:#456}#message{margin:18px 0;font-weight:600}#timeline{overflow:auto}svg{min-width:680px;width:100%;background:white}text{font:13px monospace;fill:#203334}nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}nav button{width:auto;margin:0;background:#dae2dc}nav button[aria-pressed=true]{background:#102325;color:white}:focus-visible{outline:3px solid #d95424;outline-offset:2px}[hidden]{display:none!important}article.Unknown,article.Short{border-color:#8a6500}.Unknown strong,td.Unknown,.Short strong,td.Short{color:#765600}.checks label{display:block}.checks select{margin-bottom:8px}#received{max-width:520px;accent-color:#39715d}.facts{background:white;margin:0;padding:16px 20px 16px 38px;border-top:3px solid #39715d}.facts li{margin:0 0 10px;overflow-wrap:anywhere}#quality-message{margin:12px 0;font-weight:600}#materials{margin-top:24px}#ledger table{white-space:normal}#ledger td{min-width:90px}#ledger td:last-child{min-width:220px}.wide{overflow:auto}.cost{float:right;margin-left:12px}.pick{border-top-width:8px}#recovery-message{margin-bottom:18px}#notice:not(:empty){background:#dae2dc;padding:10px 14px;margin:-8px 0 20px;font-weight:600;overflow-wrap:anywhere}form.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:none;color:inherit;padding:0;margin:0 0 18px}.bar label{flex:1 1 220px;min-width:0}.bar input,.bar select{display:block;width:100%;padding:12px;border:1px solid #8a9a97;background:white;color:#112526;font:15px Arial;margin-top:6px}.bar button,.act{width:auto}.act{margin-top:12px}#graph{overflow:auto;background:white}#graph svg{min-width:860px}.trace{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.trace button{width:auto;margin:0;background:#dae2dc}.trace button[aria-pressed=true]{background:#102325;color:white}th[scope=row]{background:none;font:inherit;letter-spacing:0;text-transform:none}.outcomes{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.review{display:grid;gap:12px}.review article{min-width:0}.bad{border-color:#d95424}.review h3{margin:0;font-size:17px;overflow-wrap:anywhere}.why{margin:10px 0;padding:0 0 0 18px}.why li{margin:4px 0}.why b,.lack{color:#aa390e}dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;margin:12px 0 0}dt{font:bold 12px/1.6 monospace}dd{margin:0;min-width:0}code{overflow-wrap:anywhere}.raw{white-space:pre-wrap;background:#eef1ec;padding:1px 4px}dd.hit .raw{background:#fbe3d9;outline:1px solid #d95424}.ev{white-space:normal;margin:8px 0;padding-left:18px;min-width:260px}#use{width:auto}.date{white-space:nowrap}td{vertical-align:top}@media(max-width:800px){form,.cards{grid-template-columns:1fr}header small{font-size:9px}.ev{min-width:0}td details[open],th details[open]{width:190px;white-space:normal}}
+/* Brand values from brand/forgepoint.css. A test keeps the two in step. */
+@font-face{font-family:"Geist";src:url(/brand/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/brand/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root {
+  --fp-petrol: #102325;
+  --fp-signal: #C0F375;
+  --fp-paper: #F2F3EF;
+  --fp-oxide: #AA390E;
+  --fp-panel: #FFFFFF;
+  --fp-divider: #CBD3CF;
+  --fp-muted: #475859;
+  --fp-on-time: #285F49;
+  --fp-held: #783754;
+  --fp-unknown: #765600;
+  --fp-short: #765600;
+  --fp-sans: "Geist", "Inter", system-ui, sans-serif;
+  --fp-mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  --fp-heading: 600 clamp(1.75rem, 3vw, 2.5rem)/1.1 var(--fp-sans);
+  --fp-body: 400 1rem/1.5 var(--fp-sans);
+  --fp-label: 400 .75rem/1.4 var(--fp-mono);
+  --fp-value: 400 .875rem/1.45 var(--fp-mono);
+  --fp-control: 600 .9375rem/1.25 var(--fp-sans);
+  --fp-gap: 8px;
+  --fp-edge: 24px;
+  --fp-row: 44px;
+  --fp-radius: 2px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fp-paper);color:var(--fp-petrol);font:var(--fp-body)}
+header,main{padding:0 max(5vw,(100vw - 1150px)/2)}
+main{padding-top:32px;padding-bottom:32px}
+:focus-visible{outline:3px solid var(--fp-oxide);outline-offset:2px}
+
+/* Navigation */
+header{background:var(--fp-petrol);color:white;display:flex;align-items:center;gap:0 32px}
+.logo{flex:none;width:168px;margin:18px 0}
+.logo svg{display:block;width:100%}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;flex:1}
+nav button{width:auto;min-height:60px;margin:0;padding:4px 0 0;border:0;border-bottom:4px solid transparent;border-radius:0;background:none;color:#dae2dc;font-weight:400}
+nav button:hover{color:white;background:none;border-bottom-color:#4d6163}
+nav button[aria-pressed=true]{color:white;font-weight:600;border-bottom-color:var(--fp-signal)}
+header :focus-visible{outline-color:var(--fp-signal);outline-offset:-2px}
+header small{color:#dae2dc}
+
+/* Type */
+h1,h2,h3{letter-spacing:-.035em;margin:0}
+h1{font:var(--fp-heading);margin-bottom:8px}
+h2{font:600 1.5rem/1.2 var(--fp-sans);margin:36px 0 12px}
+h3{font:600 1.125rem/1.35 var(--fp-sans);letter-spacing:-.02em}
+p{margin:0 0 20px;color:var(--fp-muted);max-width:75ch}
+small,label,output,dt{font:var(--fp-label)}
+code,.date{font:.8125rem/1.45 var(--fp-mono);overflow-wrap:anywhere}
+.date{white-space:nowrap}
+summary{cursor:pointer}
+footer{margin:36px 0 0;padding-top:16px;border-top:1px solid var(--fp-divider);color:var(--fp-muted);font:var(--fp-label)}
+
+/* Controls */
+select,button,input:not([type]),#save-name{display:block;width:100%;min-height:var(--fp-row);margin-top:6px;padding:10px 12px;border:1px solid #80908b;border-radius:var(--fp-radius);background:var(--fp-panel);color:var(--fp-petrol);font:400 .9375rem/1.25 var(--fp-sans)}
+select{padding:10px 6px}
+button{cursor:pointer;border-color:var(--fp-petrol);font:var(--fp-control)}
+button:hover{background:#e4e9e5}
+button:disabled{opacity:.6;cursor:default}
+button.primary{background:var(--fp-signal);border-color:var(--fp-signal)}
+button.primary:hover{background:#aee35f;border-color:#aee35f}
+input[type=range]{display:block;width:100%;margin:14px 0 0;accent-color:var(--fp-petrol)}
+input[type=checkbox]{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;accent-color:var(--fp-petrol)}
+form{display:grid;gap:16px 24px;grid-template-columns:1.1fr 2.1fr 1.4fr 1.7fr auto;align-items:start;background:var(--fp-panel);border:1px solid var(--fp-divider);padding:20px var(--fp-edge)}
+#reset{margin-top:23px}
+.checks label{display:block}
+.checks label+label{margin-top:12px}
+form.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:none;border:0;padding:0;margin:0 0 20px}
+.bar label{flex:1 1 220px;min-width:0}
+.bar button,.act,#use{width:auto}
+.act{margin-top:12px}
+.trace{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.trace button{width:auto;margin:0}
+.trace button[aria-pressed=true]{background:var(--fp-petrol);color:white}
+#received{max-width:520px}
+
+/* States. Every symbol sits beside its text. */
+.state{white-space:nowrap}
+.state svg{width:14px;height:14px;margin-right:7px;vertical-align:-1px;fill:currentColor}
+.Late,.lack,.why b{color:var(--fp-oxide)}
+.OnTime{color:var(--fp-on-time)}
+.Held{color:var(--fp-held)}
+.Unknown{color:var(--fp-unknown)}
+.Short{color:var(--fp-short)}
+
+/* Tables and panels */
+.wide,#scroll,#timeline,#graph{overflow:auto;background:var(--fp-panel)}
+table{width:100%;border-collapse:collapse;white-space:nowrap;background:var(--fp-panel);font-size:.875rem}
+td,th{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--fp-divider)}
+thead th{font:var(--fp-label);text-transform:uppercase;letter-spacing:.03em;border-bottom-color:var(--fp-petrol)}
+th[scope=row]{font-weight:400}
+.deliveries{margin:0 0 20px}
+.deliveries table{font-size:1rem;white-space:normal}
+.deliveries th[scope=row]{font-weight:600}
+.deliveries .state{font-weight:600}
+.deliveries p{margin:4px 0 0;font-size:.875rem;white-space:normal}
+#ledger table{white-space:normal}
+#ledger td{min-width:90px}
+#ledger td:last-child{min-width:220px}
+#ledger h3{margin:20px 0 8px}
+.review{display:grid;gap:12px}
+article{min-width:0;padding:20px var(--fp-edge);background:var(--fp-panel);border:1px solid var(--fp-divider)}
+article h3{overflow-wrap:anywhere}
+article.bad{border-top:3px solid var(--fp-oxide)}
+article.held{border-top:3px solid var(--fp-held)}
+article.pick{border-top:6px solid var(--fp-signal)}
+.facts{background:var(--fp-panel);border:1px solid var(--fp-divider);margin:0;padding:18px 20px 8px 38px}
+.facts li{margin:0 0 10px;overflow-wrap:anywhere}
+.cost{float:right;margin-left:12px;font-family:var(--fp-mono);font-weight:400;letter-spacing:0}
+.why{margin:10px 0;padding:0 0 0 18px}
+.why li{margin:4px 0}
+.ev{white-space:normal;margin:8px 0;padding-left:18px;min-width:260px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 16px;margin:14px 0 0}
+.outcomes{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+dt{color:var(--fp-muted)}
+dd{margin:0;min-width:0}
+.raw{white-space:pre-wrap;background:#e9ede8;padding:1px 4px}
+dd.hit .raw{background:#f7e4dc;outline:1px solid var(--fp-oxide)}
+#message,#quality-message{margin:20px 0;font-weight:600}
+#quality-message{margin:12px 0}
+#recovery-message,#briefing-message{margin-bottom:18px}
+#notice:not(:empty){background:var(--fp-panel);border:1px solid var(--fp-petrol);padding:10px 14px;margin:0 0 24px;font-weight:600;overflow-wrap:anywhere}
+
+/* Charts */
+#timeline{border:1px solid var(--fp-divider)}
+#graph{border:1px solid var(--fp-divider)}
+#timeline svg,#graph svg{display:block;width:100%;min-width:680px}
+#graph svg{min-width:860px}
+text{font:13px var(--fp-mono);fill:var(--fp-petrol)}
+
+@media(max-width:1000px){
+header{flex-wrap:wrap}
+.logo{margin:16px 0 4px}
+header small{margin:12px 0 0 auto}
+nav{order:1;flex-basis:100%;gap:0 20px}
+nav button{min-height:44px}
+form{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+form{grid-template-columns:1fr}
+#reset{margin-top:0}
+.ev{min-width:0}
+.deliveries table{font-size:.8125rem}
+.deliveries td,.deliveries th{padding:12px 6px}
+.deliveries .date{font-size:.75rem}
+.deliveries .state{white-space:normal}
+.deliveries .state svg{width:11px;height:11px;margin-right:4px}
+td details[open],th details[open]{width:190px;white-space:normal}
+}
+@media(max-width:280px){.logo{width:36px}.logo g+g{display:none}}
 </style>
-<header><b><i></i>FORGEPOINT</b><small>Simulated factory / 01</small></header>
-<main><nav aria-label="Views"><button type="button" id="tab-plan" aria-pressed="true">Schedule</button><button type="button" id="tab-import" aria-pressed="false">Import review</button><button type="button" id="tab-recovery" aria-pressed="false">Recovery</button><button type="button" id="tab-quality" aria-pressed="false" hidden>Quality</button><button type="button" id="tab-briefing" aria-pressed="false">Briefing</button><button type="button" id="tab-saved" aria-pressed="false" hidden>Saved</button></nav><div id="notice" role="status"></div><section id="view-plan"><h1>Schedule impact</h1><p>Move one shipment. Trace the consequences across three delivery commitments.</p>
+<header><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 565 84" role="img" aria-label="Forgepoint"><g fill="#C0F375"><path d="M30 0H108L100 22H22ZM19 31H75L67 53H11ZM8 62H42L34 84H0Z"/></g><g transform="translate(120 16)" fill-rule="evenodd" fill="#FFFFFF"><path transform="translate(0 0)" d="M0 0H36V10H12V22H33V32H12V52H0Z"/><path transform="translate(38 0)" d="M24.5 -1C40 -1 49 10 49 26S40 53 24.5 53S0 42 0 26S9 -1 24.5 -1ZM24.5 9.5C16.2 9.5 12.5 16.5 12.5 26S16.2 42.5 24.5 42.5S36.5 35.5 36.5 26S32.8 9.5 24.5 9.5Z"/><path transform="translate(92 0)" d="M0 0H22Q42 0 42 17Q42 28 32 32L44 52H30L20 34H12V52H0ZM12 10V24H21Q30 24 30 17Q30 10 21 10Z"/><path transform="translate(138 0)" d="M48 17H35.5C34 12 30 9.5 24.5 9.5C16.2 9.5 12.5 16.5 12.5 26S16.2 43 25 43Q35 43 36.5 33H25V23.5H49V29C49 44 40 53 24.5 53S0 42 0 26S9 -1 24.5 -1Q44 -1 48 17Z"/><path transform="translate(192 0)" d="M0 0H37V10H12V21H35V31H12V42H37V52H0Z"/><path transform="translate(234 0)" d="M0 0H22Q42 0 42 18Q42 36 22 36H12V52H0ZM12 10V26H21Q30 26 30 18Q30 10 21 10Z"/><path transform="translate(279 0)" d="M24.5 -1C40 -1 49 10 49 26S40 53 24.5 53S0 42 0 26S9 -1 24.5 -1ZM24.5 9.5C16.2 9.5 12.5 16.5 12.5 26S16.2 42.5 24.5 42.5S36.5 35.5 36.5 26S32.8 9.5 24.5 9.5Z"/><path transform="translate(333 0)" d="M0 0H12V52H0Z"/><path transform="translate(351 0)" d="M0 0H12L34 32V0H46V52H34L12 20V52H0Z"/><path transform="translate(401 0)" d="M0 0H44V10H28V52H16V10H0Z"/></g></svg></div>
+<nav aria-label="Views"><button type="button" id="tab-plan" aria-pressed="true">Schedule</button><button type="button" id="tab-import" aria-pressed="false">Import review</button><button type="button" id="tab-recovery" aria-pressed="false">Recovery</button><button type="button" id="tab-quality" aria-pressed="false" hidden>Quality</button><button type="button" id="tab-briefing" aria-pressed="false">Briefing</button><button type="button" id="tab-saved" aria-pressed="false" hidden>Saved</button></nav><small>Simulated factory</small></header>
+<main><div id="notice" role="status"></div><section id="view-plan"><h1>Schedule impact</h1><p>Move one shipment. Trace the consequences across three delivery commitments.</p>
 <form><label>Supplier dates<select id="source"><option value="">Curated plan</option><option value="import">Imported batch</option></select></label><label>Purchase order<select id="po"></select></label><label>Delay · <output id="days">14 days</output><input id="delay" type="range" min="0" max="60" value="14"></label><div class="checks"><label>QA holds<select id="hold"><option value="">None</option><option value="simulated">Simulated hold · W-017</option></select></label><label><input id="stock" type="checkbox"> Check material</label></div><button type="button" id="reset">Reset to baseline</button></form>
-<div id="message" role="status"></div><form class="bar" id="save" hidden><label>Save this scenario as<input id="save-name" maxlength="80" required autocomplete="off"></label><button>Save scenario</button></form><div class="cards" id="cards"></div>
+<div id="message" role="status"></div><form class="bar" id="save" hidden><label>Save this scenario as<input id="save-name" maxlength="80" required autocomplete="off"></label><button class="primary">Save scenario</button></form><div class="deliveries" id="cards"></div>
 <div id="timeline" tabindex="0" role="region" aria-label="Delivery timeline"></div><h2>Dependency graph</h2><p>Each box is an order or operation, with its forecast date. The dark path drives the delivery you pick. The table below holds the same information.</p><div class="trace" id="trace" role="group" aria-label="Delivery to trace"></div><div id="graph" tabindex="0" role="region" aria-label="Dependency graph"></div><section id="materials" hidden><h2>Material check</h2><p>Reservations are filled first, then demands by priority. Nothing is counted twice, and units are never converted.</p><div id="ledger"></div></section><h2>Dependency trace</h2><p>Expand a row for its driving path and source references. Baseline and shift use the selected supplier dates with no delay or hold. Late days are measured against the delivery date. Unknown means a source date is missing. Short means there is not enough usable material. Held means QA has not released the work.</p>
 <div id="scroll" tabindex="0" role="region" aria-label="Dependency trace table"><table><caption hidden>Forecast and source references for every order and operation</caption><thead><tr><th scope="col">Operation / source</th><th scope="col">Baseline</th><th scope="col">Forecast</th><th scope="col">Shift</th><th scope="col">State</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section id="view-quality" hidden><h1>Quality evidence</h1><p>Synthetic signed weld events, in the order they arrived. Only a verified release from an authorized signer, linked to the rejection it answers, clears a hold.</p>
-<label for="received">Events received · <output id="received-count"></output></label><input id="received" type="range" min="0" max="0" value="0"><div id="quality-message" role="status">Loading events.</div><button type="button" id="use-signed" class="act">Use these events in the schedule</button><div id="quality-body"></div></section>
+<label for="received">Events received · <output id="received-count"></output></label><input id="received" type="range" min="0" max="0" value="0"><div id="quality-message" role="status">Loading events.</div><button type="button" id="use-signed" class="act primary">Use these events in the schedule</button><div id="quality-body"></div></section>
 <section id="view-briefing" hidden><h1>Decision brief</h1><p>Written from the current Schedule settings with fixed sentences, not AI. It compares options and leaves the decision to you.</p>
-<div id="briefing-message" role="status"></div><button type="button" id="download" class="act" hidden>Download as Markdown</button><div id="briefing-body"></div></section>
+<div id="briefing-message" role="status"></div><button type="button" id="download" class="act primary" hidden>Download as Markdown</button><div id="briefing-body"></div></section>
 <section id="view-saved" hidden><h1>Saved scenarios</h1><p>Each one keeps its inputs, source files, engine version and result. Saved scenarios cannot be edited or deleted.</p>
-<form class="bar" id="compare"><label>Compare<select id="left"></select></label><label>With<select id="right"></select></label><button>Show differences</button></form><div id="diff" role="status"></div><h2>All scenarios</h2><div id="saved-body" class="review"></div></section>
+<form class="bar" id="compare"><label>Compare<select id="left"></select></label><label>With<select id="right"></select></label><button class="primary">Show differences</button></form><div id="diff" role="status"></div><h2>All scenarios</h2><div id="saved-body" class="review"></div></section>
 <section id="view-recovery" hidden><h1>Recovery options</h1><p>What each choice would cost and which deliveries it would fix. Costs are fictional, and nothing is ordered.</p>
 <div id="recovery-message" role="status">Loading recovery options.</div><div id="recovery-body"></div></section>
 <section id="view-import" hidden><h1>Import review</h1><p>Supplier files as received. Only accepted rows can set a date, and nothing here changes the plan.</p>
@@ -24,7 +178,11 @@ const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;')
 let batch=null
 const raw=v=>'<code class="raw">'+(v===''?'(blank)':esc(v))+'</code>'
 const evidence=list=>'<ul class="ev">'+list.map(e=>'<li>'+esc(e.note)+(e.raw===null?'':': '+(e.column?esc(e.column)+' = ':'')+raw(e.raw)+(e.value!==null&&String(e.value)!==e.raw?' → <span class="date">'+esc(e.value)+'</span>':''))+(e.ref?'<br><code>'+esc(e.ref)+'</code>':'')+'</li>').join('')+'</ul>'
-const forecast=n=>n.status==='Held'?'QA hold':n.status==='Unknown'?'Date unknown':n.status==='Short'?'Material short':n.late?n.late+(n.late===1?' day late':' days late'):'On time'
+const icons={Late:'M7 1l6.5 12H.5z',OnTime:'M5.2 12.4L.6 7.8l1.7-1.7 2.9 2.9 6.6-6.9 1.7 1.7z',Held:'M2 1h3.6v12H2zM8.4 1H12v12H8.4z',Unknown:'M3 4.6C3 2.4 4.7 1 7 1s4 1.4 4 3.5c0 1.6-.9 2.4-1.8 3.1-.8.6-1.1.9-1.1 1.8H5.9c0-1.8.8-2.5 1.7-3.2.7-.5 1.1-.9 1.1-1.6 0-.9-.7-1.5-1.7-1.5s-1.8.6-1.8 1.5zM5.8 10.7h2.4V13H5.8z',Short:'M1 5.6h12v2.8H1z'}
+const mark=(state,text)=>'<span class="state '+state+'">'+(icons[state]?'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="'+icons[state]+'"/></svg>':'')+esc(text)+'</span>'
+const forecast=n=>n.status==='Held'?mark('Held','QA hold'):n.status==='Unknown'?mark('Unknown','Date unknown'):n.status==='Short'?mark('Short','Material short'):n.late?mark('Late',n.late+(n.late===1?' day late':' days late')):mark('OnTime','On time')
+const day=d=>'<span class="date">'+esc(d)+'</span>'
+const deliveries=(label,heads,rows)=>'<table><caption hidden>'+label+'</caption><thead><tr>'+['Delivery',...heads].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([name,...cells])=>'<tr><th scope="row">'+name+'</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 function reasons(list){return '<ul class="why">'+list.map(r=>'<li><b>'+esc(r.code.replaceAll('_',' '))+'</b> '+(r.column?esc(r.column)+' = '+raw(r.raw)+'. ':'')+esc(r.message)+'.'+(r.refs.length?' See <code>'+esc(r.refs.join(', '))+'</code>':'')+'</li>').join('')+'</ul>'}
 const notes=list=>list.map(r=>'<b>'+esc(r.code.replaceAll('_',' '))+'</b> '+esc(r.message)+(r.refs.length?' (<code>'+esc(r.refs.join(', '))+'</code>)':'')).join('<br>')
 const table=(label,heads,rows)=>'<div class="wide" tabindex="0" role="region" aria-label="'+label+'"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -44,8 +202,8 @@ async function loadImport(){
  }catch(e){batch=null;$('import-body').replaceChildren();$('import-message').textContent='Import preview unavailable. Check the server terminal and the inbound mapping files.';return}
  const c=batch.counts
  $('import-message').textContent=c.rows+' rows read · '+c.accepted+' accepted · '+c.quarantined+' quarantined · '+c.files_rejected+' file rejected · '+c.files_replayed+' resend ignored'
- $('import-body').innerHTML='<p>Batch '+esc(batch.batch)+' · Snapshot <code>'+esc(batch.snapshot)+'</code> · Same files and mappings always give this snapshot.</p><button type="button" id="use">Use accepted rows in a scenario</button>'
- +'<h2>Effect on deliveries</h2><div class="cards">'+batch.impact.map(n=>'<article class="'+n.status+'"><small>'+esc(n.name)+'</small><strong>'+forecast(n)+'</strong>Due '+n.due+'<br>Curated plan '+n.curated+'<br>With import '+(n.imported||'Unknown')+'<details><summary>What drives this</summary>'+evidence(n.evidence)+'</details></article>').join('')+'</div>'
+ $('import-body').innerHTML='<p>Batch '+esc(batch.batch)+' · Snapshot <code>'+esc(batch.snapshot)+'</code> · Same files and mappings always give this snapshot.</p><button type="button" id="use" class="primary">Use accepted rows in a scenario</button>'
+ +'<h2>Effect on deliveries</h2><div class="deliveries wide" tabindex="0" role="region" aria-label="Effect on deliveries">'+deliveries('Delivery dates with the accepted import rows',['Status','Due','Curated plan','With import'],batch.impact.map(n=>[esc(n.name)+'<details><summary>What drives this</summary>'+evidence(n.evidence)+'</details>',forecast(n),day(n.due),day(n.curated),n.imported?day(n.imported):'Unknown']))+'</div>'
  +'<h2>Quarantined rows</h2><div class="review">'+batch.quarantined.map(q=>{
   const hit=new Set(q.reasons.map(r=>r.column))
   return '<article class="bad"><h3>'+esc(q.ref)+(q.record_id?' · '+esc(q.record_id):'')+'</h3>'+reasons(q.reasons)+'<details><summary>Original row</summary><dl>'+q.raw.map(v=>'<div><dt>'+esc(v.column)+'</dt><dd class="'+(hit.has(v.column)?'hit':'')+'">'+raw(v.value)+'</dd></div>').join('')+'</dl></details></article>'}).join('')+'</div>'
@@ -75,7 +233,7 @@ async function loadRecovery(){
   const r=await get('/api/recovery',query()),by=Object.fromEntries(r.options.map(o=>[o.id,o])),best=r.cheapest.map(k=>by[k])
   $('recovery-message').innerHTML='<b>'+(best.length?'Lowest cost that meets every promise: '+best.map(o=>esc(o.name)+', '+money(o.cost,o.currency)).join(' or '):'No option meets every promise.')+'</b><br>Scenario: '+esc(r.order)+' delayed '+r.delay+(r.delay===1?' day · ':' days · ')+esc(holdText(r.hold,r.witness&&r.witness.through))+' · '+(r.snapshot?'Imported batch '+esc(r.snapshot):'Curated plan')+' · Material check on. Change it under Schedule.'
   $('recovery-body').innerHTML='<div class="review">'+r.options.map(o=>'<article class="'+(o.feasible?'':'bad')+(r.cheapest.includes(o.id)?' pick':'')+'"><h3><span class="cost">'+money(o.cost,o.currency)+'</span>'+esc(o.name)+'</h3>'+(o.feasible?(o.meets_all?'Meets every promise':'Leaves '+o.deliveries.filter(d=>d.late!==0).length+' of '+o.deliveries.length+' deliveries late or undated')+'<dl class="outcomes">'+o.deliveries.map(d=>outcome(d,o.id==='WAIT')).join('')+'</dl>':'<b class="lack">Not possible</b>'+reasons(o.reasons.map(x=>({...x,column:null}))))
-   +(o.actions.length?'<details><summary>Actions and evidence</summary><ul class="ev">'+o.actions.map(a=>'<li>'+esc(a.label)+': '+money(a.cost,o.currency)+'<br><code>'+esc(a.ref)+'</code></li>').join('')+'</ul>'+o.deliveries.map(d=>'<b>'+esc(d.name)+'</b>'+evidence(d.evidence)).join('')+'</details>':'')+(saving&&o.feasible?'<button type="button" class="act" data-option="'+esc(o.id)+'">Save this option</button>':'')+'</article>').join('')+'</div>'
+   +(o.actions.length?'<details><summary>Actions and evidence</summary><ul class="ev">'+o.actions.map(a=>'<li>'+esc(a.label)+': '+money(a.cost,o.currency)+'<br><code>'+esc(a.ref)+'</code></li>').join('')+'</ul>'+o.deliveries.map(d=>'<b>'+esc(d.name)+'</b>'+evidence(d.evidence)).join('')+'</details>':'')+(saving&&o.feasible?'<button type="button" class="act'+(r.cheapest.includes(o.id)?' primary':'')+'" data-option="'+esc(o.id)+'">Save this option</button>':'')+'</article>').join('')+'</div>'
   for(const b of $('recovery-body').querySelectorAll('[data-option]')){const o=by[b.dataset.option],waiting=o.id==='WAIT';b.onclick=()=>save(o.name+' · '+r.order+' +'+r.delay+'d'+(r.hold?' · hold':r.witness?' · '+r.witness.through+' signed events':''),{...inputs(),materials:true,...(waiting?{}:{option:o.id})},b)}
  }catch(e){$('recovery-body').replaceChildren();$('recovery-message').textContent=e.message}
 }
@@ -151,7 +309,7 @@ async function loadQuality(){
   if(id!==view)return
   const known=new Set(w.welds.map(x=>x.package+'/'+x.weld)),lost=w.events.filter(e=>e.authentic&&e.status!=='replay'&&e.decision!=='Release'&&!known.has(e.package+'/'+e.weld)).length
   $('quality-message').textContent=w.welds.filter(x=>x.status==='Held').length+' of '+w.welds.length+' welds held · '+w.events.filter(e=>e.status==='quarantined').length+' quarantined · '+w.events.filter(e=>e.status==='replay').length+' ignored as repeats'+(lost?' · '+lost+' signed but matching no known weld, so related welds are held':'')
-  $('quality-body').innerHTML='<h2>Welds</h2><div class="review">'+w.welds.map(x=>'<article class="'+(x.status==='Held'?'bad':'')+'"><h3>'+esc(x.weld)+' · '+esc(x.status)+'</h3>'+esc(x.package)+' rev '+esc(x.revision)+' · Blocks '+esc(x.operation)+' while held<br><code>'+esc(x.ref)+'</code>'+(x.holds.length?'<ul class="why">'+x.holds.map(h=>'<li>'+esc(h.note)+'<br><code>'+esc(h.ref)+'</code></li>').join('')+'</ul>':'')+'</article>').join('')+'</div><h2>Events, newest first</h2><div class="review">'
+  $('quality-body').innerHTML='<h2>Welds</h2><div class="review">'+w.welds.map(x=>'<article class="'+(x.status==='Held'?'held':'')+'"><h3>'+esc(x.weld)+' · '+mark(x.status,x.status)+'</h3>'+esc(x.package)+' rev '+esc(x.revision)+' · Blocks '+esc(x.operation)+' while held<br><code>'+esc(x.ref)+'</code>'+(x.holds.length?'<ul class="why">'+x.holds.map(h=>'<li>'+esc(h.note)+'<br><code>'+esc(h.ref)+'</code></li>').join('')+'</ul>':'')+'</article>').join('')+'</div><h2>Events, newest first</h2><div class="review">'
   +([...w.events].reverse().map(e=>'<article class="'+(e.status==='quarantined'?'bad':'')+'"><h3>'+esc(e.ref)+' · '+(e.status==='accepted'?'Accepted':e.status==='replay'?'Repeat ignored':'Quarantined')+'</h3>'
    +(e.authentic?'Synthetic signature valid · Signed by '+esc(e.signer)+(e.event?'<br>'+esc(e.event)+' · '+esc(e.decision||'No decision')+(e.weld?' · '+esc(e.package||'')+' / '+esc(e.weld):'')+(e.releases?' · Releases '+esc(e.releases):'')+(e.reason?'<br>'+esc(e.reason):'')+(e.decided_at?'<br>'+esc(e.decided_at):''):''):'<b class="lack">Not verified.</b> Its contents are not shown or used.'+(e.key?'<br>Claims key '+raw(e.key):''))
    +(e.reasons.length?reasons(e.reasons):'')+'</article>').join('')||'<p>No events received.</p>')+'</div>'
@@ -167,11 +325,11 @@ function graph(nodes){
  const lines=nodes.flatMap(n=>Object.keys(n.parents).map(p=>({p,k:n.id,hot:edge(p,n.id)}))).sort((a,b)=>a.hot-b.hot)
  $('trace').innerHTML=jobs.map(n=>'<button type="button" data-pick="'+esc(n.id)+'" aria-pressed="'+(n.id===picked)+'">'+esc(n.name)+'</button>').join('')
  for(const b of $('trace').children)b.onclick=()=>{picked=b.dataset.pick;graph(nodes);[...$('trace').children].find(x=>x.dataset.pick===picked).focus()}
- const color={Late:'#aa390e',Held:'#aa390e',Unknown:'#765600',Short:'#765600'}
+ const color={Late:'var(--fp-oxide)',Held:'var(--fp-held)',Unknown:'var(--fp-unknown)',Short:'var(--fp-short)'}
  $('graph').innerHTML='<svg viewBox="0 0 '+(X(cols.length-1)+W+10)+' '+(Y(Math.max(...cols.map(c=>c.length))-1)+H+10)+'" role="img" aria-label="Driving path for '+esc(picked)+': '+esc(path.join(' to '))+'">'+lines.map(({p,k,hot})=>{
   const x1=X(at[p].c)+W,y1=Y(at[p].r)+H/2,x2=X(at[k].c),y2=Y(at[k].r)+H/2,m=x2-20
   return '<path d="M'+x1+' '+y1+'H'+(m-10)+'L'+m+' '+y2+'H'+x2+'" fill="none" stroke="'+(hot?'#102325':'#a9b7b2')+'" stroke-width="'+(hot?4:1.5)+'"/>'}).join('')
- +nodes.map(n=>'<g transform="translate('+X(at[n.id].c)+' '+Y(at[n.id].r)+')"><rect width="'+W+'" height="'+H+'" fill="'+(on.has(n.id)?'#e4f3d2':'white')+'" stroke="'+(on.has(n.id)?'#102325':'#a9b7b2')+'" stroke-width="'+(on.has(n.id)?2.5:1.5)+'"/><text x="9" y="20" font-weight="bold">'+esc(n.id)+'</text><text x="9" y="39" style="fill:'+(color[n.status]||'#203334')+'">'+(n.forecast?n.forecast.slice(5)+' ':'')+esc(n.status)+'</text></g>').join('')+'</svg>'
+ +nodes.map(n=>'<g transform="translate('+X(at[n.id].c)+' '+Y(at[n.id].r)+')"><rect width="'+W+'" height="'+H+'" fill="'+(on.has(n.id)?'#e4f3d2':'white')+'" stroke="'+(on.has(n.id)?'#102325':'#a9b7b2')+'" stroke-width="'+(on.has(n.id)?2.5:1.5)+'"/><text x="9" y="20" font-weight="bold">'+esc(n.id)+'</text><text x="9" y="39" style="fill:'+(color[n.status]||'var(--fp-petrol)')+'">'+(n.forecast?n.forecast.slice(5)+' ':'')+esc(n.status)+'</text></g>').join('')+'</svg>'
 }
 function show(view){$('notice').textContent='';for(const v of ['plan','import','recovery','quality','briefing','saved']){$('view-'+v).hidden=v!==view;$('tab-'+v).setAttribute('aria-pressed',v===view)}if(view==='import')loadImport();if(view==='recovery')loadRecovery();if(view==='briefing')loadBriefing();if(view==='quality')loadQuality();if(view==='saved'){$('diff').replaceChildren();loadSaved()}}
 let seq=0
@@ -185,16 +343,16 @@ async function run(){
  if(!$('po').length)nodes.filter(n=>n.inbound).forEach(n=>$('po').add(new Option(n.id+' / '+n.name+(n.eta?'':' (no accepted date)'),n.id,false,n.id===q.po)))
  const jobs=nodes.filter(n=>n.due).sort((a,b)=>a.id.localeCompare(b.id))
  $('message').textContent=jobs.filter(n=>n.late>0).length+' late · '+jobs.filter(n=>n.status==='Held').length+' held · '+jobs.filter(n=>n.status==='Unknown').length+' unknown · '+(materials?jobs.filter(n=>n.status==='Short').length+' short · ':'')+(hold?event.event+' / '+event.reason:holdText(false,witness&&witness.through))+(imported?' · Snapshot '+batch.snapshot:'')
- $('cards').innerHTML=jobs.map(n=>'<article class="'+n.status+'"><small>'+esc(n.name)+'</small><strong>'+forecast(n)+'</strong>Due '+n.due+'<br>Forecast '+(n.forecast||(n.status==='Held'?'Pending release':'Unknown'))+(n.blockers.length?'<br>'+n.evidence.filter(e=>e.column!=='due').map(e=>esc(e.note)).join('<br>'):'')+'</article>').join('')
+ $('cards').innerHTML=deliveries('Delivery forecast',['Due','Forecast','Status'],jobs.map(n=>[esc(n.name),day(n.due),n.forecast?day(n.forecast):n.status==='Held'?'Pending release':'Unknown',forecast(n)+(n.blockers.length?'<p>'+n.evidence.filter(e=>e.column!=='due').map(e=>esc(e.note)).join('<br>')+'</p>':'')]))
  const start=Date.parse('2027-01-04'),end=Math.max(...jobs.flatMap(j=>[Date.parse(j.due),Date.parse(j.forecast||j.due)]))
  const x=d=>155+690*(Date.parse(d)-start)/(end-start)
  $('timeline').innerHTML='<svg viewBox="0 0 900 210" role="img" aria-label="Delivery dates compared with baseline and due date"><text x="18" y="28">DELIVERY FORECAST      ○ BASELINE     │ DUE     ━ SCENARIO</text>'+jobs.map((n,i)=>{
  const y=68+i*48
- return '<g transform="translate(0 '+y+')"><text x="18" y="5">'+esc(n.id)+'</text><path stroke="#dbe1df" d="M155 0H850"/>'+(n.forecast?'<path stroke="'+(n.late?'#d95424':'#39715d')+'" stroke-width="8" d="M155 0H'+x(n.forecast)+'"/>':'<text x="160" y="-6">'+(n.status==='Held'?'HOLD':n.status==='Short'?'SHORT':'UNKNOWN')+'</text>')+'<path d="M'+x(n.due)+' -13v26" stroke="#13282a" stroke-width="2"/>'+(n.baseline?'<circle cx="'+x(n.baseline)+'" cy="0" r="5" fill="white" stroke="#112526"/>':'')+'</g>'
+ return '<g transform="translate(0 '+y+')"><text x="18" y="5">'+esc(n.id)+'</text><path stroke="#dbe1df" d="M155 0H850"/>'+(n.forecast?'<path stroke="'+(n.late?'var(--fp-oxide)':'var(--fp-on-time)')+'" stroke-width="8" d="M155 0H'+x(n.forecast)+'"/>':'<text x="160" y="-6">'+(n.status==='Held'?'HOLD':n.status==='Short'?'SHORT':'UNKNOWN')+'</text>')+'<path d="M'+x(n.due)+' -13v26" stroke="#13282a" stroke-width="2"/>'+(n.baseline?'<circle cx="'+x(n.baseline)+'" cy="0" r="5" fill="white" stroke="#112526"/>':'')+'</g>'
  }).join('')+'</svg>'
  graph(nodes)
  ledger(materials)
- $('rows').innerHTML=nodes.map(n=>'<tr><th scope="row"><details><summary>'+esc(n.name)+'</summary><code>'+esc(n.path.join(' → '))+'<br>'+esc(n.source)+'<br>'+esc(Object.values(n.parents).join(', '))+'</code>'+evidence(n.evidence)+'</details></th><td>'+(n.baseline||'Unknown')+'</td><td>'+(n.forecast||'Unknown')+'</td><td>'+(n.slip===null?'—':'+'+n.slip+'d')+'</td><td class="'+n.status+'">'+n.status+'</td></tr>').join('')
+ $('rows').innerHTML=nodes.map(n=>'<tr><th scope="row"><details><summary>'+esc(n.name)+'</summary><code>'+esc(n.path.join(' → '))+'<br>'+esc(n.source)+'<br>'+esc(Object.values(n.parents).join(', '))+'</code>'+evidence(n.evidence)+'</details></th><td>'+(n.baseline?day(n.baseline):'Unknown')+'</td><td>'+(n.forecast?day(n.forecast):'Unknown')+'</td><td>'+(n.slip===null?'—':'+'+n.slip+'d')+'</td><td>'+mark(n.status,n.status)+'</td></tr>').join('')
  }catch(e){if(seq===id){$('message').textContent=e.message;$('materials').hidden=true;for(const k of ['timeline','rows','cards','ledger','graph','trace'])$(k).replaceChildren()}}
 }
 for(const k of ['delay','hold','po','stock'])$(k).oninput=run

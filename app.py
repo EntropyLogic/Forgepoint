@@ -12,7 +12,15 @@ import witness
 
 HEADERS = {
     "Cache-Control": "no-store",
-    "Content-Security-Policy": "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; connect-src 'self'; font-src 'self'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+}
+
+ROOT = Path(__file__).parent
+# Only these brand files are served. Nothing else in the working tree is reachable.
+ASSETS = {
+    "/brand/icon.svg": ("image/svg+xml", ROOT / "brand/logos/forgepoint-icon.svg"),
+    "/brand/geist.woff2": ("font/woff2", ROOT / "brand/fonts/Geist-Variable.woff2"),
+    "/brand/geist-mono.woff2": ("font/woff2", ROOT / "brand/fonts/GeistMono-Variable.woff2"),
 }
 
 
@@ -41,7 +49,10 @@ def answer(path, query):
     """Return status, content type and body. Errors carry a short message instead of a body."""
     failed = lambda code, message: (code, None, message)
     if path == "/":
-        return 200, "text/html; charset=utf-8", Path(__file__).with_name("index.html").read_bytes()
+        return 200, "text/html; charset=utf-8", (ROOT / "index.html").read_bytes()
+    if path in ASSETS:
+        mime, file = ASSETS[path]
+        return 200, mime, file.read_bytes()
     if path == "/api/v1/status":
         data = dict(saving=False)
     elif path in ("/api/scenario", "/api/recovery", "/api/briefing"):

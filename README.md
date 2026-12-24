@@ -1,3 +1,5 @@
+![Forgepoint: manufacturing disruption analysis](docs/media/cover.png)
+
 # Forgepoint
 Manufacturing disruption analysis • independent portfolio prototype
 
@@ -63,6 +65,7 @@ It takes about 15 seconds. docs/BENCHMARK.md holds the recorded results and the 
 - inbound holds the messy fixtures, manifest, alias table and committed replay record. data stays the golden M0 plan.
 - app.py serves the local dashboard with read-only scenario and import endpoints.
 - index.html contains the whole planner workspace. No remote assets.
+- brand holds the logos, colors, usage rules and the Geist fonts, which are under the SIL Open Font License (brand/fonts/OFL.txt).
 - docs contains scope, tradeoffs, risks, roadmap, the tour, benchmark results and the architecture review.
 - PROJECT_STATE.md distinguishes the running code from future work.
 
